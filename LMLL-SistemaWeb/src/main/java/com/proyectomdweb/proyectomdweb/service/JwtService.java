@@ -1,50 +1,40 @@
 package com.proyectomdweb.proyectomdweb.service;
 
-import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
+import java.util.Date;
+import java.util.HexFormat;
+import javax.crypto.SecretKey;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
-import java.security.Key;
-import java.util.Date;
-import java.util.function.Function;
 
 @Service
 public class JwtService {
+    private final SecretKey clave;
+    private final long vigenciaMs;
 
-    // Llave secreta segura generada para firmar los tokens
-    private static final Key SECRET_KEY       = Keys.secretKeyFor(SignatureAlgorithm.HS256);
-    private static final long EXPIRATION_TIME = 1800000; // 15 min en milisegundos
+    public JwtService(@Value("${app.jwt.secret}") String secreto,
+                      @Value("${app.jwt.expiration-ms}") long vigenciaMs) {
+        this.clave = Keys.hmacShaKeyFor(HexFormat.of().parseHex(secreto));
+        this.vigenciaMs = vigenciaMs;
+    }
 
-    public String generarToken(UserDetails userDetails) {
+    public int vigenciaSegundos() {
+        return Math.toIntExact(vigenciaMs / 1000);
+    }
+
+    public String generarToken(UserDetails usuario) {
+        long ahora = System.currentTimeMillis();
         return Jwts.builder()
-                .setSubject(userDetails.getUsername())
-                .setIssuedAt(new Date(System.currentTimeMillis()))
-                .setExpiration(new Date(System.currentTimeMillis() + EXPIRATION_TIME))
-                .signWith(SECRET_KEY)
+                .subject(usuario.getUsername())
+                .issuedAt(new Date(ahora))
+                .expiration(new Date(ahora + vigenciaMs))
+                .signWith(clave)
                 .compact();
     }
 
-    public boolean esTokenValido(String token, UserDetails userDetails) {
-        final String username = extraerUsername(token);
-        return (username.equals(userDetails.getUsername()) && !esTokenExpirado(token));
-    }
-
     public String extraerUsername(String token) {
-        return extraerClaim(token, Claims::getSubject);
-    }
-
-    private boolean esTokenExpirado(String token) {
-        return extraerClaim(token, Claims::getExpiration).before(new Date());
-    }
-
-    public <T> T extraerClaim(String token, Function<Claims, T> claimsResolver) {
-        final Claims claims = Jwts.parserBuilder()
-                .setSigningKey(SECRET_KEY)
-                .build()
-                .parseClaimsJws(token)
-                .getBody();
-        return claimsResolver.apply(claims);
+        return Jwts.parser().verifyWith(clave).build().parseSignedClaims(token).getPayload().getSubject();
     }
 }

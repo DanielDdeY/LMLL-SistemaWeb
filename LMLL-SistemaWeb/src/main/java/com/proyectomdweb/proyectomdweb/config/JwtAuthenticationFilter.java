@@ -1,6 +1,8 @@
 package com.proyectomdweb.proyectomdweb.config;
 
 import com.proyectomdweb.proyectomdweb.service.JwtService;
+import io.jsonwebtoken.JwtException;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.Cookie;
@@ -39,24 +41,20 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             }
         }
         
-        if (token == null) {
-            filterChain.doFilter(request, response);
-            return;
-        }
-
         if (token != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-            String username = jwtService.extraerUsername(token);
-            
-            if (username != null) {
-                UserDetails userDetails = this.userDetailsService.loadUserByUsername(username);
-                
-                if (jwtService.esTokenValido(token, userDetails)) {
-                    UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
-                            userDetails, null, userDetails.getAuthorities()
-                    );
-                    authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                    SecurityContextHolder.getContext().setAuthentication(authToken);
+            try {
+                String username = jwtService.extraerUsername(token);
+                if (username != null && !username.isBlank()) {
+                    UserDetails usuario = userDetailsService.loadUserByUsername(username);
+                    if (username.equals(usuario.getUsername())) {
+                        var auth = new UsernamePasswordAuthenticationToken(usuario, null, usuario.getAuthorities());
+                        auth.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                        SecurityContextHolder.getContext().setAuthentication(auth);
+                    }
                 }
+            } catch (JwtException | IllegalArgumentException | UsernameNotFoundException ex) {
+                // Cookie caducada, clave rotada o cuenta retirada. Continuar como invitado.
+                SecurityContextHolder.clearContext();
             }
         }
         filterChain.doFilter(request, response);

@@ -95,7 +95,7 @@ CREATE TABLE ventas_detalles (
 -- INSERCIONES 
 
 -INSERT INTO usuarios (id, nombre, email, password, telefono, direccion, fecha_registro) 
-VALUES (1, 'Admin', 'admin@email.com', '$2a$10$HUqJ0zRrUSPqtKiLpEDe3.FJEQjvnbTomkp1TPvYZSA8Pw5eTZmvy', '919191919', 'Av. ubicacion, Lima', '2025-01-10 08:00:00');
+VALUES (1, 'Ejemplo', 'demo@example.invalid', 'CUENTA_DESHABILITADA', NULL, NULL, '2000-01-01 00:00:00');
 
 --Categorías 
 INSERT INTO categorias (id, nombre) VALUES 

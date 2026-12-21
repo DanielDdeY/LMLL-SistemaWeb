@@ -5,6 +5,8 @@ import com.proyectomdweb.proyectomdweb.service.UsuarioService;
 import com.proyectomdweb.proyectomdweb.service.VentaPresentacionService;
 import com.proyectomdweb.proyectomdweb.repository.VentaRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -15,6 +17,7 @@ import java.security.Principal;
 import java.util.Map;
 
 @Controller
+@ConditionalOnProperty(name = "app.payu.env", havingValue = "sandbox")
 @RequestMapping("/pago")
 @RequiredArgsConstructor
 public class CheckoutController {
@@ -23,11 +26,16 @@ public class CheckoutController {
     private final VentaRepository           ventaRepository;
     private final UsuarioService            usuarioService; 
 
-    // Datos estáticos del Sandbox de prueba de PayU Latam
-    private final String MERCHANT_ID = "508029";
-    private final String API_KEY     = "4Vj8eK4rloUd272L48hsrarnUA";
-    private final String ACCOUNT_ID  = "512323"; // <--- ID de pruebas para PERÚ
-    private final String PAYU_URL    = "https://sandbox.checkout.payulatam.com/ppp-web-gateway-payu/"; // <--- URL de la pasarela p
+    private static final String PAYU_URL = "https://sandbox.checkout.payulatam.com/ppp-web-gateway-payu/";
+
+    @Value("${app.payu.api-key}")
+    private String apiKey;
+    @Value("${app.payu.merchant-id}")
+    private String merchantId;
+    @Value("${app.payu.account-id}")
+    private String accountId;
+    @Value("${app.payu.response-url}")
+    private String responseUrl;
 
     @GetMapping
     public String mostrarPaginaPago() {
@@ -51,13 +59,13 @@ public class CheckoutController {
         Venta   ventaPendiente  = ventaService.crearVentaInicialPendiente(total, tipoComprobante, usuarioLogueado); //*<-- 3
         String  referenceCode   = "LMLL-VENTA-" + ventaPendiente.getId(); //*<--*4
         String  currency        = "PEN";                                 //*<--*4
-        String  cadenaParaFirma = API_KEY + "~" + MERCHANT_ID + "~" + referenceCode + "~" + total + "~" + currency; //*<--*5
+        String  cadenaParaFirma = apiKey + "~" + merchantId + "~" + referenceCode + "~" + total + "~" + currency; //*<--*5
         String  signature       = generarHashMD5(cadenaParaFirma);                                                 //*<--*5
 
         // 6. Inyectar datos en el modelo para la página de redirección
         model.addAttribute("payuUrl", PAYU_URL);
-        model.addAttribute("merchantId", MERCHANT_ID);
-        model.addAttribute("accountId", ACCOUNT_ID);
+        model.addAttribute("merchantId", merchantId);
+        model.addAttribute("accountId", accountId);
         model.addAttribute("description", "Compra de ropa exclusiva en La Moda te LLama");
         model.addAttribute("referenceCode", referenceCode);
         model.addAttribute("amount", total);
@@ -68,7 +76,7 @@ public class CheckoutController {
         model.addAttribute("buyerEmail", usuarioLogueado.getEmail());      
         model.addAttribute("buyerFullName", usuarioLogueado.getNombre());
         model.addAttribute("test", "1"); 
-        model.addAttribute("responseUrl", "http://localhost:8080/pago/respuesta");
+        model.addAttribute("responseUrl", responseUrl);
 
         return "payu-redirect"; 
     }
@@ -113,7 +121,6 @@ public class CheckoutController {
 
         } catch (Exception e) {
             // Si cualquier cosa falla (ej. el ID fue manipulado), atrapa el error 
-            System.out.println("Error procesando callback de PayU: " + e.getMessage());
             model.addAttribute("status", "ERROR");
             model.addAttribute("mensaje", "Hubo un problema verificando tu pago, pero no te preocupes. Si se hizo un cobro, contáctanos.");
             return "pago-resultado";

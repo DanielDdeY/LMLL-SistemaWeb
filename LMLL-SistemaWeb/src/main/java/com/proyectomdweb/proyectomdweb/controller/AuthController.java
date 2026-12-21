@@ -8,6 +8,7 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -24,6 +25,19 @@ public class AuthController {
     private final UserDetailsService    userDetailsService;
     private final JwtService            jwtService;
     private final UsuarioService        usuarioService;
+
+    @Value("${app.cookie-secure}")
+    private boolean cookieSegura;
+
+    private Cookie cookieSesion(String token, int segundos) {
+        Cookie cookie = new Cookie("jwt_token", token);
+        cookie.setHttpOnly(true);
+        cookie.setSecure(cookieSegura);
+        cookie.setAttribute("SameSite", "Lax");
+        cookie.setPath("/");
+        cookie.setMaxAge(segundos);
+        return cookie;
+    }
 
     @GetMapping("/login")
     public String mostrarLogin() {
@@ -42,14 +56,8 @@ public class AuthController {
             // 2. Crea Token JWT
             String token = jwtService.generarToken(userDetails);
             
-            // 3. Almacena en una Cookie Segura
-            Cookie cookie = new Cookie("jwt_token", token);
-            cookie.setHttpOnly(true);  // Protege contra ataques XSS (JS no puede leerla)
-            cookie.setSecure(false);    // Cambiar a true para producciones reales
-            cookie.setPath("/");          // Disponible en toda la aplicación
-            cookie.setMaxAge(86400);  // Duración de 1 día
-            response.addCookie(cookie);
-            
+            response.addCookie(cookieSesion(token, jwtService.vigenciaSegundos()));
+
             //  4. Verifica si es administrador
             boolean isAdmin = userDetails.getAuthorities().stream()
                     .anyMatch(rol -> rol.getAuthority().equals("ROLE_ADMIN"));
@@ -66,11 +74,7 @@ public class AuthController {
     // Metodo para cerrar sesión destruyendo la cookie
     @GetMapping("/logout")
     public String cerrarSesion(HttpServletResponse response) {
-        Cookie cookie = new Cookie("jwt_token", null);
-        cookie.setPath("/");
-        cookie.setHttpOnly(true);
-        cookie.setMaxAge(0); // Esto borra la cookie inmediatamente
-        response.addCookie(cookie);
+        response.addCookie(cookieSesion("", 0));
         return "redirect:/";
     }
 

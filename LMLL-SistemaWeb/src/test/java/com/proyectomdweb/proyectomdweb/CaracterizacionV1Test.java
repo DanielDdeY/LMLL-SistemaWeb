@@ -11,6 +11,8 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.MockMvcPrint;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -32,11 +34,12 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 /** Referencia de V1. Solo los repositorios se sustituyen. MockMvc no envía el formulario a PayU. */
+@ActiveProfiles("test")
+@TestPropertySource("classpath:application-test.properties")
 @SpringBootTest(properties = {
         "spring.docker.compose.enabled=false",
         "spring.autoconfigure.exclude=org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration",
-        "spring.jpa.hibernate.ddl-auto=none",
-        "spring.datasource.url=jdbc:sin-base:caracterizacion"
+        "spring.jpa.hibernate.ddl-auto=none"
 })
 @AutoConfigureMockMvc(print = MockMvcPrint.NONE)
 class CaracterizacionV1Test {
@@ -96,6 +99,8 @@ class CaracterizacionV1Test {
         when(usuarios.findByEmail(email)).thenReturn(Optional.of(usuario));
         Cookie cookie = mvc.perform(post("/auth/login").param("username", email).param("password", CLAVE))
                 .andExpect(redirectedUrl(destino)).andExpect(cookie().httpOnly("jwt_token", true))
+                .andExpect(cookie().maxAge("jwt_token", 1800))
+                .andExpect(cookie().attribute("jwt_token", "SameSite", "Lax"))
                 .andExpect(cookie().path("jwt_token", "/")).andReturn().getResponse().getCookie("jwt_token");
         assertThat(cookie.getValue()).isNotBlank();
         return cookie;
@@ -109,6 +114,15 @@ class CaracterizacionV1Test {
                 .andExpect(status().isOk()).andExpect(view().name("admin/lista-productos"));
         mvc.perform(get("/auth/logout").cookie(sesion)).andExpect(redirectedUrl("/"))
                 .andExpect(cookie().maxAge("jwt_token", 0)).andExpect(cookie().path("jwt_token", "/"));
+    }
+
+    @Test
+    void cookieInvalidaPermiteVisitaPublicaSinDarAccesoAlPanel() throws Exception {
+        Cookie invalida = new Cookie("jwt_token", "sesion-invalida");
+        mvc.perform(get("/productos").cookie(invalida)).andExpect(status().isOk())
+                .andExpect(view().name("productos"));
+        mvc.perform(get(EXCEL).cookie(invalida)).andExpect(status().isForbidden());
+        verify(ventas, never()).findAll();
     }
 
     @Test
@@ -213,6 +227,9 @@ class CaracterizacionV1Test {
                 .andExpect(model().attribute("currency", "PEN"))
                 .andExpect(model().attribute("buyerEmail", CORREO))
                 .andExpect(model().attribute("test", "1"))
+                .andExpect(model().attribute("merchantId", "100"))
+                .andExpect(model().attribute("accountId", "200"))
+                .andExpect(model().attribute("responseUrl", "http://localhost:8080/pago/respuesta"))
                 .andExpect(content().string(containsString("https://sandbox.checkout.payulatam.com/")))
                 .andExpect(content().string(containsString("LMLL-VENTA-93")))
                 .andExpect(content().string(containsString("99.90")));

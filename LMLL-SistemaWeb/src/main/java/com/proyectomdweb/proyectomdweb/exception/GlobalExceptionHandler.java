@@ -15,7 +15,7 @@ public class GlobalExceptionHandler {
         model.addAttribute("errorTitulo", "Algo no salió como esperábamos");
         model.addAttribute("errorMensaje", "Estamos trabajando para solucionarlo. Por favor, intenta de nuevo más tarde.");
         // Log del error
-        System.err.println("Error interno: " + ex.getMessage());
+        System.err.println("Error interno de tipo " + ex.getClass().getSimpleName());
         return "error"; 
     }
 
