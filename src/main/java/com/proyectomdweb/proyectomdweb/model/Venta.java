@@ -1,44 +1,57 @@
 package com.proyectomdweb.proyectomdweb.model;
 
 import jakarta.persistence.*;
-import lombok.Data;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import lombok.Getter;
+import lombok.Setter;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
-@Data
 @Entity
+@Getter
+@Setter
 @Table(name = "ventas")
 public class Venta {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    //* Relación OneToOne porque pedido_id es UNIQUE *//
-    @OneToOne
+    @OneToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "pedido_id", nullable = false)
     private Pedido pedido;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "tipo_comprobante", nullable = false)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(name = "tipo_comprobante", nullable = false, length = 12)
     private TipoComprobante tipoComprobante;
 
-    @Column(name = "serie_correlativo", nullable = false, length = 20)
+    @Column(name = "serie_correlativo", nullable = false, length = 32, unique = true)
     private String serieCorrelativo;
 
+    @Column(name = "ruc", length = 11)
+    private String ruc;
+
+    @Column(name = "razon_social", length = 200)
+    private String razonSocial;
+
     @Enumerated(EnumType.STRING)
-    @Column(name = "metodo_pago", nullable = false)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(name = "metodo_pago", length = 24)
     private MetodoPago metodoPago;
 
     @Column(name = "fecha_emision")
     private LocalDateTime fechaEmision;
 
-    @Column(nullable = false, precision = 8, scale = 2)
+    @Column(name = "fecha_acreditacion")
+    private LocalDateTime fechaAcreditacion;
+
+    @Column(name = "subtotal", nullable = false, precision = 12, scale = 2)
     private BigDecimal subtotal;
 
-    @Column(nullable = false, precision = 8, scale = 2)
+    @Column(name = "igv", nullable = false, precision = 12, scale = 2)
     private BigDecimal igv;
 
-    @Column(nullable = false, precision = 8, scale = 2)
+    @Column(name = "total", nullable = false, precision = 12, scale = 2)
     private BigDecimal total;
 }

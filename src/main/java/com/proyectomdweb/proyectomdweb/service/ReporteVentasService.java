@@ -1,6 +1,8 @@
 package com.proyectomdweb.proyectomdweb.service;
 
 import org.apache.poi.ss.usermodel.*;
+import com.proyectomdweb.proyectomdweb.config.ZonaNegocio;
+import lombok.RequiredArgsConstructor;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.stereotype.Service;
 import com.proyectomdweb.proyectomdweb.model.Venta;
@@ -10,7 +12,9 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class ReporteVentasService {
+    private final ZonaNegocio zona;
 
     public void exportarVentasExcel(List<Venta> ventas, HttpServletResponse response) throws IOException {
         // 1. Crear el libro y la hoja de Excel
@@ -45,12 +49,12 @@ public class ReporteVentasService {
 
                 row.createCell(0).setCellValue(venta.getId());
                 
-                String fecha = (venta.getFechaEmision() != null) ? venta.getFechaEmision().format(dateFormatter) : "N/A";
+                String fecha = (venta.getFechaEmision() != null) ? zona.local(venta.getFechaEmision()).format(dateFormatter) : "N/A";
                 row.createCell(1).setCellValue(fecha);
                 
                 row.createCell(2).setCellValue(venta.getTipoComprobante().name());
                 row.createCell(3).setCellValue(venta.getSerieCorrelativo());
-                row.createCell(4).setCellValue(venta.getMetodoPago().name());
+                row.createCell(4).setCellValue(venta.getMetodoPago() == null ? "N/A" : venta.getMetodoPago().name());
                 
                 // Extraer valor de BigDecimal a Double para Excel
                 row.createCell(5).setCellValue(venta.getSubtotal().doubleValue());

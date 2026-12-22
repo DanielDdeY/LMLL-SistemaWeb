@@ -93,8 +93,13 @@ class CaracterizacionV1Test {
     }
 
     private Cookie iniciarSesion(String email, String destino) throws Exception {
+        return iniciarSesion(email, destino, Rol.CLIENTE);
+    }
+
+    private Cookie iniciarSesion(String email, String destino, Rol rol) throws Exception {
         Usuario usuario = cliente();
         usuario.setEmail(email);
+        usuario.setRol(rol);
         usuario.setPassword(encoder.encode(CLAVE));
         when(usuarios.findByEmail(email)).thenReturn(Optional.of(usuario));
         Cookie cookie = mvc.perform(post("/auth/login").param("username", email).param("password", CLAVE))
@@ -108,8 +113,7 @@ class CaracterizacionV1Test {
 
     @Test
     void accesoAdministradorYSalida() throws Exception {
-        // En V1 el modelo asigna el rol por este correo fijo.
-        Cookie sesion = iniciarSesion("admin@email.com", "/admin/dashboard");
+        Cookie sesion = iniciarSesion("interno@example.test", "/admin/dashboard", Rol.ADMIN);
         mvc.perform(get("/admin/productos").cookie(sesion))
                 .andExpect(status().isOk()).andExpect(view().name("admin/lista-productos"));
         mvc.perform(get("/auth/logout").cookie(sesion)).andExpect(redirectedUrl("/"))
@@ -123,6 +127,12 @@ class CaracterizacionV1Test {
                 .andExpect(view().name("productos"));
         mvc.perform(get(EXCEL).cookie(invalida)).andExpect(status().isForbidden());
         verify(ventas, never()).findAll();
+    }
+
+    @Test
+    void elCorreoHistoricoNoConcedePermisos() throws Exception {
+        Cookie sesion = iniciarSesion("admin@email.com", "/");
+        mvc.perform(get(EXCEL).cookie(sesion)).andExpect(status().isForbidden());
     }
 
     @Test
@@ -250,13 +260,13 @@ class CaracterizacionV1Test {
         assertThat(registrada.getSubtotal()).isEqualByComparingTo("84.66");
         assertThat(registrada.getIgv()).isEqualByComparingTo("15.24");
         assertThat(registrada.getTotal()).isEqualByComparingTo("99.90");
-        // Valor provisional propio de V1. Se retirará al conocer el medio mediante PayU.
-        assertThat(registrada.getMetodoPago()).isEqualTo(MetodoPago.TARJETA_CREDITO);
+        assertThat(registrada.getMetodoPago()).isNull();
+        assertThat(registrada.getFechaAcreditacion()).isNull();
     }
 
     @Test
     void retornoSinAprobacionMantienePendientePeroLaVistaIndicaRechazo() throws Exception {
-        Venta pendiente = venta(81, EstadoPedido.PENDIENTE, MetodoPago.TARJETA_CREDITO);
+        Venta pendiente = venta(81, EstadoPedido.PENDIENTE, null);
         when(ventas.findById(81L)).thenReturn(Optional.of(pendiente));
 
         // Solo se caracteriza el retorno local de V1. La pasarela no interviene.
@@ -300,9 +310,9 @@ class CaracterizacionV1Test {
 
     @Test
     void excelIncluyeVentasPendientesYPagadasSinColumnaEstado() throws Exception {
-        Venta pendiente = venta(81, EstadoPedido.PENDIENTE, MetodoPago.TARJETA_CREDITO);
+        Venta pendiente = venta(81, EstadoPedido.PENDIENTE, null);
         Venta pagada = venta(82, EstadoPedido.PAGADO, MetodoPago.EFECTIVO);
-        pagada.setFechaEmision(LocalDateTime.of(2026, 5, 8, 16, 7));
+        pagada.setFechaEmision(LocalDateTime.of(2026, 5, 8, 21, 7));
         when(ventas.findAll()).thenReturn(List.of(pendiente, pagada));
 
         byte[] contenido = mvc.perform(get(EXCEL).with(user("admin").roles("ADMIN")))
@@ -320,7 +330,7 @@ class CaracterizacionV1Test {
             var primera = hoja.getRow(1);
             assertThat(primera.getCell(0).getNumericCellValue()).isEqualTo(81);
             assertThat(primera.getCell(1).getStringCellValue()).isEqualTo("N/A");
-            assertThat(primera.getCell(4).getStringCellValue()).isEqualTo("TARJETA_CREDITO");
+            assertThat(primera.getCell(4).getStringCellValue()).isEqualTo("N/A");
             var segunda = hoja.getRow(2);
             assertThat(segunda.getCell(0).getNumericCellValue()).isEqualTo(82);
             assertThat(segunda.getCell(1).getStringCellValue()).isEqualTo("08/05/2026 16:07");

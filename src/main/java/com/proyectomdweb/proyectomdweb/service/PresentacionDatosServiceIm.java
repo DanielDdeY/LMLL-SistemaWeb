@@ -4,7 +4,7 @@ import com.proyectomdweb.proyectomdweb.dtos.GraficaDataDTO;
 import com.proyectomdweb.proyectomdweb.model.EstadoPedido;
 import com.proyectomdweb.proyectomdweb.model.Venta;
 import com.proyectomdweb.proyectomdweb.repository.VentaRepository;
-import com.proyectomdweb.proyectomdweb.service.PresentacionDatosService;
+import com.proyectomdweb.proyectomdweb.config.ZonaNegocio;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,19 +22,20 @@ import java.util.stream.Collectors;
 public class PresentacionDatosServiceIm implements PresentacionDatosService {
 
     private final VentaRepository ventaRepository;
+    private final ZonaNegocio zona;
 
     @Override
     @Transactional(readOnly = true)
     public List<GraficaDataDTO> obtenerIngresosMensuales(int anio, int mes) {
         YearMonth ym = YearMonth.of(anio, mes);
-        LocalDateTime inicio = ym.atDay(1).atStartOfDay();
-        LocalDateTime fin = ym.atEndOfMonth().atTime(23, 59, 59);
+        LocalDateTime inicio = zona.inicioUtc(ym.atDay(1));
+        LocalDateTime fin = zona.inicioUtc(ym.plusMonths(1).atDay(1));
 
-        List<Venta> ventas = ventaRepository.findByPedidoEstadoAndFechaEmisionBetween(EstadoPedido.PAGADO, inicio, fin);
+        List<Venta> ventas = ventaRepository.buscarAcreditadasEnPeriodo(EstadoPedido.PAGADO, inicio, fin);
 
         Map<Integer, BigDecimal> agrupado = ventas.stream()
                 .collect(Collectors.groupingBy(
-                        v -> v.getFechaEmision().getDayOfMonth(),
+                        v -> zona.local(v.getFechaAcreditacion()).getDayOfMonth(),
                         Collectors.reducing(BigDecimal.ZERO, Venta::getTotal, BigDecimal::add)
                 ));
 
@@ -48,14 +49,14 @@ public class PresentacionDatosServiceIm implements PresentacionDatosService {
     @Override
     @Transactional(readOnly = true)
     public List<GraficaDataDTO> obtenerIngresosAnuales(int anio) {
-        LocalDateTime inicio = LocalDateTime.of(anio, 1, 1, 0, 0);
-        LocalDateTime fin = LocalDateTime.of(anio, 12, 31, 23, 59, 59);
+        LocalDateTime inicio = zona.inicioUtc(YearMonth.of(anio, 1).atDay(1));
+        LocalDateTime fin = zona.inicioUtc(YearMonth.of(anio + 1, 1).atDay(1));
 
-        List<Venta> ventas = ventaRepository.findByPedidoEstadoAndFechaEmisionBetween(EstadoPedido.PAGADO, inicio, fin);
+        List<Venta> ventas = ventaRepository.buscarAcreditadasEnPeriodo(EstadoPedido.PAGADO, inicio, fin);
 
         Map<Integer, BigDecimal> agrupado = ventas.stream()
                 .collect(Collectors.groupingBy(
-                        v -> v.getFechaEmision().getMonthValue(),
+                        v -> zona.local(v.getFechaAcreditacion()).getMonthValue(),
                         Collectors.reducing(BigDecimal.ZERO, Venta::getTotal, BigDecimal::add)
                 ));
 

@@ -1,6 +1,6 @@
 # Configuración de La Moda te Llama
 
-**Estado inicial del proyecto** · El módulo compila y se prueba sin un servidor de datos. El esquema de MySQL se incorporará en H1.
+**H1 · Parte 1.1** · Las cinco migraciones de MySQL crean el esquema vacío. El perfil de prueba usa H2 en memoria. El registro público asigna CLIENTE incluso con el correo de administrador de V1. En la sección de [instalación limpia](#instalación-limpia-con-flyway) se explica cómo preparar una base local permanente. Evitar la exposición pública de esta versión. La protección CSRF y el alta controlada del administrador están previstas en H2.
 
 ## Probar la copia
 
@@ -13,21 +13,29 @@ $env:JAVA_HOME = 'C:\Program Files\Java\jdk-21'
 
 Con la caché ya preparada, `.\mvnw.cmd -o clean verify` permite repetir la prueba sin consultar repositorios. Las pruebas no requieren `.env`, Docker, claves del comercio ni una base externa. El perfil `test` y sus datos de prueba están únicamente en `src/test/resources`. La clase de caracterización reemplaza los repositorios y la prueba de arranque usa H2 en memoria.
 
+Para recorrer las páginas localmente sin MySQL, tras compilar, ejecutar
+
+```powershell
+.\mvnw.cmd -o spring-boot:test-run "-Dspring-boot.run.profiles=test" "-Dspring-boot.run.arguments=--server.address=127.0.0.1 --app.payu.env=disabled"
+```
+
+Abrir [la tienda local](http://127.0.0.1:8080). El catálogo aún está vacío. Al detener el proceso con Ctrl+C, H2 pierde los registros. No se incluye H2 en el JAR.
+
 ## Perfiles
 
 | Perfil | Conexión y esquema | Aplicación y pago |
 |---|---|---|
-| `dev` | MySQL explícito. Hibernate usa `none`. No hay inicialización automática del SQL. | Solo interfaz local por defecto. Permite `disabled` y `sandbox`. La sesión puede usar HTTP local. |
+| `dev` | MySQL explícito. Hibernate usa `validate`. La migración requiere activación explícita. | Solo interfaz local por defecto. Permite `disabled` y `sandbox`. La sesión puede usar HTTP local. |
 | `test` | La URL se limita a la instancia H2 de prueba. La prueba de contexto crea y elimina tablas en memoria. | Identificadores inventados, claves temporales y formulario inspeccionado por MockMvc. |
 | `prod` | MySQL explícito y `validate`. Exige un esquema previamente migrado. | Origen HTTPS, cookie segura, demostración desactivada y PayU deshabilitado sin credenciales. H6 incorporará la confirmación del servidor. |
 
-Spring exige un único perfil activo. Si faltan variables obligatorias, el proceso se detiene antes de iniciar el pool de datos. H0 desactiva la ejecución automática de Compose y de scripts SQL. Los valores que necesita la aplicación se proporcionan **al proceso Java**. Docker Compose lee su propio `.env` para interpolar `compose.yaml`. Spring no importa ese archivo automáticamente.
+Spring exige un único perfil activo. Si faltan variables obligatorias, el proceso se detiene antes de iniciar el pool de datos. La aplicación desactiva la ejecución automática de Compose y de scripts SQL. Los valores que necesita la aplicación se proporcionan **al proceso Java**. Docker Compose lee su propio `.env` para interpolar `compose.yaml`. Spring no importa ese archivo automáticamente.
 
 ## Preparar desarrollo local
 
 1. Tomar [la plantilla](../.env.example) como referencia para el entorno del proceso en el IDE o la terminal. Para Compose se puede crear un `.env` privado junto a la plantilla. Mantener las credenciales de MySQL sincronizadas. No copiar el archivo real dentro de `src`.
 2. Generar valores independientes para las dos contraseñas de MySQL y la clave de sesión. El siguiente ejemplo de PowerShell crea valores efímeros sin imprimirlos ni guardarlos en el historial. Usarlo solo al preparar una instancia nueva. Si el volumen ya existe, reutilizar de forma segura los valores configurados para ese volumen.
-3. Para verificar únicamente la sintaxis, ejecutar `docker compose config --quiet`. Para preparar la base vacía local, `docker compose up -d mysql`. El proyecto `lmll-h0-dev` usa un volumen propio y publica MySQL en `127.0.0.1:13319`. No montar el SQL heredado. El arranque de la aplicación contra una base vacía solo sirve para verificar conectividad hasta H1.
+3. Para verificar únicamente la sintaxis, ejecutar `docker compose config --quiet`. Para preparar la base vacía local, `docker compose up -d mysql`. El proyecto `lmll-h0-dev` usa un volumen propio y publica MySQL en `127.0.0.1:13319`. No montar el SQL heredado. Ejecutar la instalación con Flyway antes del primer arranque ordinario. Un esquema vacío falla deliberadamente con `validate` si se omite la migración.
 
 ```powershell
 function New-LmllRandomHex {
@@ -45,7 +53,41 @@ $env:JWT_SECRET = New-LmllRandomHex
 $env:PAYU_ENV = 'disabled'
 ```
 
-Tras iniciar MySQL y compilar, se puede comprobar el arranque con `java -jar target/proyectomdweb-0.0.1-SNAPSHOT.jar` desde Java 21. La aplicación no necesita la contraseña de root. Retirarla del entorno del proceso Java después de inicializar el contenedor. Al cerrar la terminal se pierden los valores efímeros. Conservarlos en un gestor privado si se reutilizará el volumen.
+Conservar los valores del entorno en un gestor privado si se va a reutilizar el volumen. No generar contraseñas nuevas para un volumen ya inicializado. El ejemplo de Compose usa las variables `DB_USERNAME`, `DB_PASSWORD` y `MYSQL_ROOT_PASSWORD` en la creación de la base. El proceso Java no necesita la credencial de root.
+
+## Instalación limpia con Flyway
+
+Usar una base **vacía y dedicada** en MySQL 8.4 con `utf8mb4_unicode_ci`. La base de trabajo de Compose se llama `lmll_h0_dev` por continuidad con H0. No conectar la aplicación a V1 o V2. Las bases con tablas existentes y sin historial requieren el procedimiento de conversión de la parte 1.2.
+
+1. Preparar dos cuentas distintas para la misma base. La cuenta de aplicación necesita permisos operativos. La de despliegue necesita además crear tablas, claves e índices. El ensayo se hizo con dos cuentas limitadas a una única base. El siguiente ejemplo para **Compose recién inicializado**, con los nombres de la plantilla, se ejecuta en una sesión administrativa local de MySQL. Para entrar se puede usar `docker compose exec mysql mysql -uroot -p`. No ejecutar sobre cuentas compartidas ni sobre una base anterior.
+   
+```sql
+CREATE USER 'lmll_migrador'@'%' IDENTIFIED BY RANDOM PASSWORD;
+GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, REFERENCES
+    ON lmll_h0_dev.* TO 'lmll_migrador'@'%';
+REVOKE ALL PRIVILEGES ON lmll_h0_dev.* FROM 'lmll_dev'@'%';
+GRANT SELECT, INSERT, UPDATE, DELETE ON lmll_h0_dev.* TO 'lmll_dev'@'%';
+```
+
+La contraseña generada aparece una vez en la sesión de administración. Guardarla en privado. El comodín de host es para la red del contenedor local con el puerto publicado solo en loopback. En el alojamiento delimitar las cuentas a los orígenes autorizados y excluir la tabla de historial de las escrituras de la aplicación.
+
+2. Con el entorno de la aplicación ya definido, cargar la contraseña del migrador desde el gestor privado en `FLYWAY_PASSWORD`. Iniciar el JAR de forma temporal. Si se usa Compose, quitar `MYSQL_ROOT_PASSWORD` del entorno Java después de arrancar el contenedor. El servidor debe estar disponible antes de ejecutar este bloque.
+
+```powershell
+Remove-Item Env:MYSQL_ROOT_PASSWORD -ErrorAction SilentlyContinue
+$env:FLYWAY_ENABLED = 'true'
+$env:FLYWAY_USER = 'lmll_migrador'
+try {
+    & "$env:JAVA_HOME\bin\java.exe" -jar target/proyectomdweb-0.0.1-SNAPSHOT.jar
+} finally {
+    $env:FLYWAY_ENABLED = 'false'
+    Remove-Item Env:FLYWAY_USER, Env:FLYWAY_PASSWORD -ErrorAction SilentlyContinue
+}
+```
+
+3. Verificar que Flyway aplica cinco versiones y que Hibernate valida el esquema. Al ver `Started ProyectomdwebApplication`, detener con Ctrl+C. Confirmar que las credenciales de migración ya no están en la terminal. Arrancar normalmente con `& "$env:JAVA_HOME\bin\java.exe" -jar target/proyectomdweb-0.0.1-SNAPSHOT.jar`. Para comprobar las versiones desde MySQL se puede ejecutar [el informe de solo lectura](../ops/mysql/verificar_esquema.sql).
+4. Si se repite el paso 2 sobre la misma instalación, Flyway verifica las sumas y omite las versiones ya aplicadas. No modificar las migraciones publicadas. Añadir una versión posterior para cambios futuros. Si una sentencia falla, revisar el historial y el estado físico antes de reintentar. No habilitar `baseline` ni `clean` para sortear un error.
+5. En desarrollo, para probar el panel en una **base local desechable**, registrar primero una cuenta propia, asignar el rol de forma explícita con una cuenta autorizada de MySQL y volver a iniciar sesión. Por ejemplo, para una cuenta de prueba creada con ese correo, `UPDATE usuarios SET rol = 'ADMIN' WHERE email = 'prueba@example.test' AND rol = 'CLIENTE'`. Verificar que se modificó una sola fila. La muestra de usuarios y catálogo corresponde a 1.3.
 
 ## Variables activas
 
@@ -57,12 +99,14 @@ Tras iniciar MySQL y compilar, se puede comprobar el arranque con `java -jar tar
 | `SERVER_PORT`, `APP_URL_PUBLICA` | Puerto predeterminado 8080. En dev el origen predeterminado es `http://localhost:8080` con el puerto seleccionado. En prod especificar HTTPS. Sin ruta, barra final, consulta ni credenciales. |
 | `JWT_SECRET` | 32 bytes aleatorios expresados en 64 caracteres hexadecimales. Un valor privado distinto por ambiente, compartido por las instancias de ese ambiente. Cambiarlo invalida las sesiones existentes. |
 | `JWT_EXPIRATION_MS`, `COOKIE_SECURE` | La vigencia predeterminada es 1 800 000 ms. Debe ser positiva y múltiplo de 1 000. Cookie HttpOnly, SameSite=Lax, ruta raíz, misma duración que el JWT. Usar `true` en HTTPS. |
+| `FLYWAY_ENABLED`, `FLYWAY_USER`, `FLYWAY_PASSWORD` | Por defecto `false`. La ejecución explícita requiere la cuenta de despliegue en la misma base. No definir `SPRING_FLYWAY_URL` ni usar una conexión alternativa del pool. |
+| `APP_TIME_ZONE` | Por defecto `America/Lima`. Los datos técnicos se guardan en UTC y se convierten para las fechas del Excel y los cortes de ingresos. |
 | `DEMO_DATA_ENABLED` | Mantener `false`. La carga aislada de demostración se desarrollará en H1. |
 | `PAYU_ENV` | `disabled` por defecto. El controlador `/pago` de V1 solo se registra al elegir `sandbox` en dev o en las pruebas. Así se evitan registros a medio crear cuando faltan claves. |
 | `PAYU_MERCHANT_ID`, `PAYU_ACCOUNT_ID`, `PAYU_API_KEY` | Ambos identificadores numéricos y clave obligatorios al habilitar sandbox. Usar solo datos de ensayo. El endpoint de salida está limitado al sandbox. |
 | `PAYU_RESPONSE_URL` | Si se omite, se forma con `APP_URL_PUBLICA` y `/pago/respuesta`. Si se proporciona, debe coincidir exactamente. El retorno actual sigue siendo el de V1. No habilitar cobros reales. |
 
-Las variables comentadas para migraciones, correo, Google, empresa, identidad, conversión de moneda, confirmación y conciliación se reservan para sus hitos. Configurarlas hoy no activa los servicios.
+Las variables comentadas para correo, Google, empresa, identidad, conversión de moneda, confirmación y conciliación se reservan para sus hitos. Configurarlas hoy no activa los servicios.
 
 ## Retirada y rotación de valores antiguos
 

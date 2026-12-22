@@ -24,9 +24,13 @@ public class Entorno {
         boolean produccion = perfiles[0].equals("prod");
         String url = valor(env, "spring.datasource.url");
         String ddl = valor(env, "spring.jpa.hibernate.ddl-auto");
+        String urlPool = valor(env, "spring.datasource.hikari.jdbc-url");
+        exigir(urlPool.isBlank() || urlPool.equals(url), "SPRING_DATASOURCE_HIKARI_JDBC_URL");
         exigir("false".equals(valor(env, "spring.docker.compose.enabled")), "SPRING_DOCKER_COMPOSE_ENABLED");
         exigir("never".equals(valor(env, "spring.sql.init.mode")), "SPRING_SQL_INIT_MODE");
+        boolean migrar = env.getProperty("spring.flyway.enabled", Boolean.class, false);
         if (prueba) {
+            exigir(!migrar, "FLYWAY_ENABLED");
             exigir(url.equals("jdbc:h2:mem:lmll_test;MODE=MySQL;DB_CLOSE_DELAY=-1"), "base en memoria de test");
             exigir(Set.of("none", "create-drop").contains(ddl), "DDL de test");
         } else {
@@ -34,7 +38,18 @@ public class Entorno {
                     && !url.matches("(?i).*([?&])(user|password)=.*"), "DB_URL");
             exigir(!valor(env, "spring.datasource.username").isBlank(), "DB_USERNAME");
             exigir(!valor(env, "spring.datasource.password").isBlank(), "DB_PASSWORD");
-            exigir(ddl.equals(produccion ? "validate" : "none"), "SPRING_JPA_HIBERNATE_DDL_AUTO");
+            exigir("validate".equals(ddl), "SPRING_JPA_HIBERNATE_DDL_AUTO");
+            if (migrar) {
+                String usuario = valor(env, "spring.flyway.user");
+                exigir(!usuario.isBlank() && !usuario.equalsIgnoreCase(valor(env, "spring.datasource.username")),
+                        "FLYWAY_USER");
+                exigir(!valor(env, "spring.flyway.password").isBlank(), "FLYWAY_PASSWORD");
+                exigir(valor(env, "spring.flyway.url").isBlank(), "SPRING_FLYWAY_URL");
+                exigir("false".equals(valor(env, "spring.flyway.baseline-on-migrate")), "FLYWAY_BASELINE_ON_MIGRATE");
+                exigir("true".equals(valor(env, "spring.flyway.clean-disabled")), "FLYWAY_CLEAN_DISABLED");
+                exigir("true".equals(valor(env, "spring.flyway.validate-on-migrate")), "FLYWAY_VALIDATE_ON_MIGRATE");
+                exigir("classpath:db/migration".equals(valor(env, "spring.flyway.locations")), "FLYWAY_LOCATIONS");
+            }
         }
 
         String origen = valor(env, "app.url-publica");

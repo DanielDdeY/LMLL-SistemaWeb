@@ -24,7 +24,7 @@ public class UsuarioServiceIm implements UsuarioService {
     @Override
     @Transactional(readOnly = true)
     public boolean existePorEmail(String email) {
-        return usuarioRepository.findByEmail(email).isPresent();
+        return usuarioRepository.findByEmail(Usuario.normalizar(email)).isPresent();
     }
 
     @Override
@@ -61,7 +61,7 @@ public class UsuarioServiceIm implements UsuarioService {
     @Override
     @Transactional(readOnly = true)
     public Usuario obtenerUsuarioEntidadPorEmail(String email) {
-        return usuarioRepository.findByEmail(email)
+        return usuarioRepository.findByEmail(Usuario.normalizar(email))
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado con email: " + email));
     }
 }

@@ -68,6 +68,24 @@ class EntornoTest {
     }
 
     @Test
+    void migracionRequiereUnaCuentaSeparadaYProteccionDelHistorial() {
+        env.setActiveProfiles("dev");
+        env.setProperty("spring.flyway.enabled", "true");
+        env.setProperty("spring.flyway.user", "tienda");
+        assertThatThrownBy(() -> Entorno.validar(env)).hasMessageContaining("FLYWAY_USER");
+        env.setProperty("spring.flyway.user", "despliegue");
+        assertThatThrownBy(() -> Entorno.validar(env)).hasMessageContaining("FLYWAY_PASSWORD");
+        env.setProperty("spring.flyway.password", aleatorio());
+        env.setProperty("spring.flyway.baseline-on-migrate", "true");
+        assertThatThrownBy(() -> Entorno.validar(env)).hasMessageContaining("BASELINE");
+        env.setProperty("spring.flyway.baseline-on-migrate", "false");
+        env.setProperty("spring.flyway.clean-disabled", "true");
+        env.setProperty("spring.flyway.validate-on-migrate", "true");
+        env.setProperty("spring.flyway.locations", "classpath:db/migration");
+        assertThatCode(() -> Entorno.validar(env)).doesNotThrowAnyException();
+    }
+
+    @Test
     void testRechazaUnaConexionMysql() {
         env.setActiveProfiles("test");
         assertThatThrownBy(() -> Entorno.validar(env)).hasMessageContaining("base en memoria");
@@ -76,7 +94,6 @@ class EntornoTest {
     @Test
     void sandboxExigeClaveYRetornoAlMismoOrigen() {
         env.setActiveProfiles("dev");
-        env.setProperty("spring.jpa.hibernate.ddl-auto", "none");
         env.setProperty("app.payu.env", "sandbox");
         env.setProperty("app.payu.merchant-id", "100");
         env.setProperty("app.payu.account-id", "200");

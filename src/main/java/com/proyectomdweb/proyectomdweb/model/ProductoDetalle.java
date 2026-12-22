@@ -1,8 +1,12 @@
 package com.proyectomdweb.proyectomdweb.model;
 
 import jakarta.persistence.*;
-import lombok.*;
 import java.math.BigDecimal;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
 @Getter
@@ -12,43 +16,51 @@ import java.math.BigDecimal;
 @AllArgsConstructor
 @Table(name = "producto_detalles")
 public class ProductoDetalle {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    //* Relación: MUCHOS detalles pertenecen a UN producto general *//
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "producto_id", nullable = false)
     private Producto producto;
 
-    @Column(name = "nombre_completo", nullable = false, length = 70)
+    @Column(name = "nombre_completo", nullable = false, length = 200)
     private String nombreCompleto;
 
-    @Column(unique = true, nullable = false, length = 20)
-    private String codigo; // SKU
+    @Column(name = "codigo", nullable = false, length = 80, unique = true)
+    private String codigo;
 
-    @Column(name = "imagenUrl", nullable = false, length = 255)
+    @Column(name = "imagen_url", nullable = false, length = 512)
     private String imagenUrl;
 
-    @Column(nullable = false, length = 20)
+    @Column(name = "marca", nullable = false, length = 80)
     private String marca;
 
-    @Column(nullable = false, length = 10)
+    @Column(name = "talla", nullable = false, length = 20)
     private String talla;
 
-    @Column(nullable = false, length = 20)
+    @Column(name = "color", nullable = false, length = 60)
     private String color;
 
-    @Column(nullable = false, length = 100)
+    @Column(name = "descripcion", nullable = false, length = 1000)
     private String descripcion;
 
-    @Column(columnDefinition = "int default 0")
-    private Integer stock;
+    @Builder.Default
+    @Column(name = "stock", nullable = false)
+    private Integer stock = 0;
 
-    @Column(name = "precio_base", nullable = false)
+    @Builder.Default
+    @Column(name = "reservado", nullable = false)
+    private Integer reservado = 0;
+
+    @Version
+    @Column(name = "version", nullable = false)
+    private Long version;
+
+    @Column(name = "precio_base", nullable = false, precision = 12, scale = 2)
     private BigDecimal precioBase;
 
-    @Column(name = "precio_adicional", columnDefinition = "decimal(10,2) default 0.00")
-    private BigDecimal precioAdicional;
+    @Builder.Default
+    @Column(name = "precio_adicional", nullable = false, precision = 12, scale = 2)
+    private BigDecimal precioAdicional = BigDecimal.ZERO;
 }

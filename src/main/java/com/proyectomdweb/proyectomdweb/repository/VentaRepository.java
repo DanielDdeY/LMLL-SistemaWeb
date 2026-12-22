@@ -16,5 +16,11 @@ public interface VentaRepository extends JpaRepository<Venta, Long> {
     @Query("SELECT COALESCE(SUM(v.total), 0) FROM Venta v WHERE v.pedido.estado = :estado")
     BigDecimal sumarTotalIngresosPorEstado(@Param("estado") EstadoPedido estado);
 
-    List<Venta> findByPedidoEstadoAndFechaEmisionBetween(EstadoPedido estado, LocalDateTime inicio, LocalDateTime fin);
+    @Query("""
+            SELECT v FROM Venta v WHERE v.pedido.estado = :estado
+            AND v.fechaAcreditacion >= :inicio AND v.fechaAcreditacion < :fin
+            """)
+    List<Venta> buscarAcreditadasEnPeriodo(@Param("estado") EstadoPedido estado,
+                                         @Param("inicio") LocalDateTime inicio,
+                                         @Param("fin") LocalDateTime fin);
 }
