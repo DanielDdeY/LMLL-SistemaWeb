@@ -34,8 +34,11 @@ public class Pedido {
     private String claveOperacion = UUID.randomUUID().toString();
 
     @ColumnDefault("CURRENT_TIMESTAMP(6)")
-    @Column(name = "fecha_pedido", nullable = false, insertable = false, updatable = false)
+    @Column(name = "fecha_pedido", insertable = false, updatable = false)
     private LocalDateTime fechaPedido;
+
+    @Column(name = "origen_fecha", nullable = false, length = 20, updatable = false)
+    private String origenFecha = "TIENDA";
 
     @Column(name = "fecha_envio")
     private LocalDateTime fechaEnvio;

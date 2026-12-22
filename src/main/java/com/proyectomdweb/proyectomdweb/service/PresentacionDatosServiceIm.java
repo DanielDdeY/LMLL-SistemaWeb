@@ -31,11 +31,11 @@ public class PresentacionDatosServiceIm implements PresentacionDatosService {
         LocalDateTime inicio = zona.inicioUtc(ym.atDay(1));
         LocalDateTime fin = zona.inicioUtc(ym.plusMonths(1).atDay(1));
 
-        List<Venta> ventas = ventaRepository.buscarAcreditadasEnPeriodo(EstadoPedido.PAGADO, inicio, fin);
+        List<Venta> ventas = ventaRepository.buscarParaInformeEnPeriodo(EstadoPedido.PAGADO, inicio, fin);
 
         Map<Integer, BigDecimal> agrupado = ventas.stream()
                 .collect(Collectors.groupingBy(
-                        v -> zona.local(v.getFechaAcreditacion()).getDayOfMonth(),
+                        v -> zona.local(v.fechaParaInforme()).getDayOfMonth(),
                         Collectors.reducing(BigDecimal.ZERO, Venta::getTotal, BigDecimal::add)
                 ));
 
@@ -52,11 +52,11 @@ public class PresentacionDatosServiceIm implements PresentacionDatosService {
         LocalDateTime inicio = zona.inicioUtc(YearMonth.of(anio, 1).atDay(1));
         LocalDateTime fin = zona.inicioUtc(YearMonth.of(anio + 1, 1).atDay(1));
 
-        List<Venta> ventas = ventaRepository.buscarAcreditadasEnPeriodo(EstadoPedido.PAGADO, inicio, fin);
+        List<Venta> ventas = ventaRepository.buscarParaInformeEnPeriodo(EstadoPedido.PAGADO, inicio, fin);
 
         Map<Integer, BigDecimal> agrupado = ventas.stream()
                 .collect(Collectors.groupingBy(
-                        v -> zona.local(v.getFechaAcreditacion()).getMonthValue(),
+                        v -> zona.local(v.fechaParaInforme()).getMonthValue(),
                         Collectors.reducing(BigDecimal.ZERO, Venta::getTotal, BigDecimal::add)
                 ));
 

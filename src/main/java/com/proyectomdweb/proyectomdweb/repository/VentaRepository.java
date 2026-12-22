@@ -18,9 +18,11 @@ public interface VentaRepository extends JpaRepository<Venta, Long> {
 
     @Query("""
             SELECT v FROM Venta v WHERE v.pedido.estado = :estado
-            AND v.fechaAcreditacion >= :inicio AND v.fechaAcreditacion < :fin
+            AND ((v.fechaAcreditacion >= :inicio AND v.fechaAcreditacion < :fin)
+              OR (v.origen = 'V1' AND v.fechaAcreditacion IS NULL
+                  AND v.fechaEmision >= :inicio AND v.fechaEmision < :fin))
             """)
-    List<Venta> buscarAcreditadasEnPeriodo(@Param("estado") EstadoPedido estado,
+    List<Venta> buscarParaInformeEnPeriodo(@Param("estado") EstadoPedido estado,
                                          @Param("inicio") LocalDateTime inicio,
                                          @Param("fin") LocalDateTime fin);
 }

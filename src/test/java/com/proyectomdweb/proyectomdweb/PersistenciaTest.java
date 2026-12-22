@@ -73,4 +73,24 @@ class PersistenciaTest {
         assertThat(informes.obtenerIngresosAnuales(2026).get(11).total()).isEqualByComparingTo("118");
         assertThat(informes.obtenerIngresosAnuales(2027).get(0).total()).isEqualByComparingTo("59");
     }
+
+    @Test
+    void soloElHistoricoPagadoPuedeUsarEmisionSinAcreditacion() {
+        Usuario comprador = cliente();
+        for (int i = 0; i < 3; i++) {
+            Venta v = ventas.crearVentaInicialPendiente(new BigDecimal("118.00"), "BOLETA", comprador);
+            if (i < 2) v.getPedido().setEstado(EstadoPedido.PAGADO);
+            v.setFechaEmision(LocalDateTime.of(2026, 1, 1, 3, 0));
+            em.flush();
+            if (i != 1) {
+                em.createNativeQuery("UPDATE ventas SET origen = 'V1' WHERE id = ?1")
+                        .setParameter(1, v.getId()).executeUpdate();
+            }
+        }
+        em.clear();
+        assertThat(informes.obtenerIngresosMensuales(2025, 12).get(30).total()).isEqualByComparingTo("118");
+        assertThat(informes.obtenerIngresosAnuales(2026).get(0).total()).isEqualByComparingTo("0");
+        assertThat(em.createQuery("select count(v) from Venta v where v.fechaAcreditacion is not null", Long.class)
+                .getSingleResult()).isZero();
+    }
 }

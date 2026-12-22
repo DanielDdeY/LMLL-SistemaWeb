@@ -1,6 +1,6 @@
 # Configuración de La Moda te Llama
 
-**H1 · Parte 1.1** · Las cinco migraciones de MySQL crean el esquema vacío. El perfil de prueba usa H2 en memoria. El registro público asigna CLIENTE incluso con el correo de administrador de V1. En la sección de [instalación limpia](#instalación-limpia-con-flyway) se explica cómo preparar una base local permanente. Evitar la exposición pública de esta versión. La protección CSRF y el alta controlada del administrador están previstas en H2.
+**H1 · Parte 1.2** · Las seis migraciones de MySQL crean el esquema vacío. El perfil de prueba usa H2 en memoria. El registro público asigna CLIENTE incluso con el correo de administrador de V1. En la sección de [instalación limpia](#instalación-limpia-con-flyway) se explica cómo preparar una base local permanente. Evitar la exposición pública de esta versión. La protección CSRF y el alta controlada del administrador están previstas en H2.
 
 ## Probar la copia
 
@@ -57,7 +57,9 @@ Conservar los valores del entorno en un gestor privado si se va a reutilizar el 
 
 ## Instalación limpia con Flyway
 
-Usar una base **vacía y dedicada** en MySQL 8.4 con `utf8mb4_unicode_ci`. La base de trabajo de Compose se llama `lmll_h0_dev` por continuidad con H0. No conectar la aplicación a V1 o V2. Las bases con tablas existentes y sin historial requieren el procedimiento de conversión de la parte 1.2.
+Usar una base **vacía y dedicada** en MySQL 8.4 con `utf8mb4_unicode_ci`. La base de trabajo de Compose se llama `lmll_h0_dev` por continuidad con H0. No conectar la aplicación a V1 o V2. La [conversión de ensayo](../ops/mysql/importar_v1/README.md) solo procesa la muestra de V1 saneada. No usarla para convertir datos reales ni para inicializar la tienda.
+
+**Si ya se aplicó V005 de la parte 1.1**, respaldar la base local antes de actualizar. Mantener las cuentas existentes y repetir los pasos 2 y 3 con el nuevo JAR. Flyway aplicará solo V006. La nueva versión distingue la fecha de emisión del comprobante histórico de la acreditación y admite pedidos históricos sin fecha. La tabla de usuarios y el catálogo permanecen sin datos de muestra en una instalación limpia.
 
 1. Preparar dos cuentas distintas para la misma base. La cuenta de aplicación necesita permisos operativos. La de despliegue necesita además crear tablas, claves e índices. El ensayo se hizo con dos cuentas limitadas a una única base. El siguiente ejemplo para **Compose recién inicializado**, con los nombres de la plantilla, se ejecuta en una sesión administrativa local de MySQL. Para entrar se puede usar `docker compose exec mysql mysql -uroot -p`. No ejecutar sobre cuentas compartidas ni sobre una base anterior.
    
@@ -85,7 +87,7 @@ try {
 }
 ```
 
-3. Verificar que Flyway aplica cinco versiones y que Hibernate valida el esquema. Al ver `Started ProyectomdwebApplication`, detener con Ctrl+C. Confirmar que las credenciales de migración ya no están en la terminal. Arrancar normalmente con `& "$env:JAVA_HOME\bin\java.exe" -jar target/proyectomdweb-0.0.1-SNAPSHOT.jar`. Para comprobar las versiones desde MySQL se puede ejecutar [el informe de solo lectura](../ops/mysql/verificar_esquema.sql).
+3. Verificar que Flyway aplica seis versiones en una base vacía y que Hibernate valida el esquema. Al ver `Started ProyectomdwebApplication`, detener con Ctrl+C. Confirmar que las credenciales de migración ya no están en la terminal. Arrancar normalmente con `& "$env:JAVA_HOME\bin\java.exe" -jar target/proyectomdweb-0.0.1-SNAPSHOT.jar`. Para comprobar las versiones desde MySQL se puede ejecutar [el informe de solo lectura](../ops/mysql/verificar_esquema.sql).
 4. Si se repite el paso 2 sobre la misma instalación, Flyway verifica las sumas y omite las versiones ya aplicadas. No modificar las migraciones publicadas. Añadir una versión posterior para cambios futuros. Si una sentencia falla, revisar el historial y el estado físico antes de reintentar. No habilitar `baseline` ni `clean` para sortear un error.
 5. En desarrollo, para probar el panel en una **base local desechable**, registrar primero una cuenta propia, asignar el rol de forma explícita con una cuenta autorizada de MySQL y volver a iniciar sesión. Por ejemplo, para una cuenta de prueba creada con ese correo, `UPDATE usuarios SET rol = 'ADMIN' WHERE email = 'prueba@example.test' AND rol = 'CLIENTE'`. Verificar que se modificó una sola fila. La muestra de usuarios y catálogo corresponde a 1.3.
 

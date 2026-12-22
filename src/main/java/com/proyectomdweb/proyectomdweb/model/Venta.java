@@ -46,6 +46,14 @@ public class Venta {
     @Column(name = "fecha_acreditacion")
     private LocalDateTime fechaAcreditacion;
 
+    @Column(name = "origen", nullable = false, length = 12, updatable = false)
+    private String origen = "TIENDA";
+
+    /** Solo el histórico V1 usa la fecha del comprobante si no hay acreditación. */
+    public LocalDateTime fechaParaInforme() {
+        return fechaAcreditacion == null && "V1".equals(origen) ? fechaEmision : fechaAcreditacion;
+    }
+
     @Column(name = "subtotal", nullable = false, precision = 12, scale = 2)
     private BigDecimal subtotal;
 
