@@ -104,4 +104,26 @@ class EntornoTest {
         env.setProperty("app.payu.response-url", "https://tienda.example.invalid/pago/respuesta");
         assertThatCode(() -> Entorno.validar(env)).doesNotThrowAnyException();
     }
+
+    @Test
+    void demoExigeActivacionBaseAisladaInterfazLocalYSinPagos() {
+        env.setActiveProfiles("demo");
+        assertThatThrownBy(() -> Entorno.validar(env)).hasMessageContaining("DEMO_DATA_ENABLED");
+        env.setProperty("app.demo", "true");
+        assertThatThrownBy(() -> Entorno.validar(env)).hasMessageContaining("SERVER_ADDRESS");
+        env.setProperty("server.address", "127.0.0.1");
+        assertThatThrownBy(() -> Entorno.validar(env)).hasMessageContaining("base aislada");
+        env.setProperty("spring.datasource.url", "jdbc:mysql://127.0.0.1:3307/lmll_demo?allowPublicKeyRetrieval=true&useSSL=false");
+        assertThatCode(() -> Entorno.validar(env)).doesNotThrowAnyException();
+        env.setProperty("app.payu.env", "sandbox");
+        assertThatThrownBy(() -> Entorno.validar(env)).hasMessageContaining("PAYU_ENV");
+    }
+
+    @ParameterizedTest
+    @CsvSource({"dev", "test", "prod"})
+    void ningunOtroPerfilCargaLaMuestra(String perfil) {
+        env.setActiveProfiles(perfil);
+        env.setProperty("app.demo", "true");
+        assertThatThrownBy(() -> Entorno.validar(env)).hasMessageContaining("DEMO_DATA_ENABLED");
+    }
 }

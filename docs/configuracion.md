@@ -1,6 +1,6 @@
 # Configuración de La Moda te Llama
 
-**H1 · Parte 1.2** · Las seis migraciones de MySQL crean el esquema vacío. El perfil de prueba usa H2 en memoria. El registro público asigna CLIENTE incluso con el correo de administrador de V1. En la sección de [instalación limpia](#instalación-limpia-con-flyway) se explica cómo preparar una base local permanente. Evitar la exposición pública de esta versión. La protección CSRF y el alta controlada del administrador están previstas en H2.
+**H1 · Parte 1.3 completada** · Las seis migraciones de MySQL crean el esquema vacío. El perfil de prueba usa H2 en memoria. El registro público asigna CLIENTE incluso con el correo de administrador de V1. En la sección de [instalación limpia](#instalación-limpia-con-flyway) se explica cómo preparar una base local permanente. Evitar la exposición pública de esta versión. La protección CSRF y el alta controlada del administrador están previstas en H2.
 
 ## Probar la copia
 
@@ -19,7 +19,39 @@ Para recorrer las páginas localmente sin MySQL, tras compilar, ejecutar
 .\mvnw.cmd -o spring-boot:test-run "-Dspring-boot.run.profiles=test" "-Dspring-boot.run.arguments=--server.address=127.0.0.1 --app.payu.env=disabled"
 ```
 
-Abrir [la tienda local](http://127.0.0.1:8080). El catálogo aún está vacío. Al detener el proceso con Ctrl+C, H2 pierde los registros. No se incluye H2 en el JAR.
+Abrir [la tienda local](http://127.0.0.1:8080). El perfil `test` comienza con el catálogo vacío. Al detener el proceso con Ctrl+C, H2 pierde los registros. No se incluye H2 en el JAR.
+
+## Probar la tienda con la muestra de V2
+
+Desde una terminal PowerShell en la carpeta de `pom.xml`, con el puerto 8080 libre, ejecutar
+
+```powershell
+$env:JAVA_HOME = 'C:\Program Files\Java\jdk-21'
+& "$env:JAVA_HOME\bin\java.exe" IniciarDemo.java
+```
+
+[IniciarDemo.java](../IniciarDemo.java) pide tres claves de prueba distintas, en el orden de la tabla. Usa al menos 12 caracteres y hasta 72 bytes por clave. La consola oculta lo que escribes. Para automatización también acepta `DEMO_ADMIN_PASSWORD`, `DEMO_ALMACENERO_PASSWORD` y `DEMO_CLIENTE_PASSWORD` en el entorno del proceso. Evita guardar estas claves en archivos o usar contraseñas reales.
+
+| Cuenta | Rol | Destino después de iniciar sesión |
+|---|---|---|
+| `admin@example.test` | ADMIN | Panel de administración |
+| `almacenero@example.test` | ALMACENERO | Tienda |
+| `cliente@example.test` | CLIENTE | Tienda |
+
+Cuando termine el arranque, abrir [el catálogo](http://127.0.0.1:8080/productos) o [el acceso local](http://127.0.0.1:8080/auth/login). Conservar la dirección 127.0.0.1 durante la sesión. Para salir, pulsar Ctrl+C. Cada ejecución crea una nueva base H2 en memoria y al cerrar se pierden los cambios de esa sesión. No necesita Docker, MySQL ni `.env`. Maven puede requerir internet para descargar componentes faltantes.
+
+Se mantienen las pantallas de V1. La vista inicial del catálogo puede mostrar la prenda inactiva. El filtro de productos activos la excluye. La muestra de pedidos, existencias y pagos se comprueba en persistencia. Los permisos ampliados del almacenero, las pantallas Angular y el flujo nuevo de reservas y pagos se implementarán en sus respectivos hitos. No introducir datos personales ni realizar cobros.
+
+### Prueba independiente en MySQL 8.4
+
+Con JDK 21, Python 3 y los binarios de MySQL 8.4 disponibles, ajustar la ruta local de ejemplo y ejecutar desde el módulo
+
+```powershell
+.\mvnw.cmd clean verify
+python -B .\ops\mysql\probar_demo.py --mysql-bin 'C:\mysql-8.4\bin'
+```
+
+[El ensayo](../ops/mysql/probar_demo.py) requiere el JAR recién compilado y reutiliza la caché de Maven en modo sin conexión. Inicializa un servidor temporal en 127.0.0.1 y comprueba la identidad del directorio de datos antes de crear el esquema. Aplica las seis migraciones con una cuenta separada y valida el JAR bajo `prod` sin cargar datos. Arranca dos veces `demo` con permisos de lectura y escritura de datos, ejecuta `MysqlDemoIT` y compara las filas de las 21 tablas. Al terminar cierra su servidor y retira los datos temporales. Los resultados de JUnit quedan en `target/surefire-reports`. La prueba explícita de MySQL es independiente de `clean verify`.
 
 ## Perfiles
 
@@ -27,6 +59,7 @@ Abrir [la tienda local](http://127.0.0.1:8080). El catálogo aún está vacío. 
 |---|---|---|
 | `dev` | MySQL explícito. Hibernate usa `validate`. La migración requiere activación explícita. | Solo interfaz local por defecto. Permite `disabled` y `sandbox`. La sesión puede usar HTTP local. |
 | `test` | La URL se limita a la instancia H2 de prueba. La prueba de contexto crea y elimina tablas en memoria. | Identificadores inventados, claves temporales y formulario inspeccionado por MockMvc. |
+| `demo` | H2 en memoria para la tienda local. El ensayo automatizado usa `lmll_demo` en MySQL de bucle local con Hibernate en `validate`. | Requiere recursos de prueba, `DEMO_DATA_ENABLED=true`, servidor en 127.0.0.1, Flyway apagado y PayU desactivado. |
 | `prod` | MySQL explícito y `validate`. Exige un esquema previamente migrado. | Origen HTTPS, cookie segura, demostración desactivada y PayU deshabilitado sin credenciales. H6 incorporará la confirmación del servidor. |
 
 Spring exige un único perfil activo. Si faltan variables obligatorias, el proceso se detiene antes de iniciar el pool de datos. La aplicación desactiva la ejecución automática de Compose y de scripts SQL. Los valores que necesita la aplicación se proporcionan **al proceso Java**. Docker Compose lee su propio `.env` para interpolar `compose.yaml`. Spring no importa ese archivo automáticamente.
@@ -103,7 +136,7 @@ try {
 | `JWT_EXPIRATION_MS`, `COOKIE_SECURE` | La vigencia predeterminada es 1 800 000 ms. Debe ser positiva y múltiplo de 1 000. Cookie HttpOnly, SameSite=Lax, ruta raíz, misma duración que el JWT. Usar `true` en HTTPS. |
 | `FLYWAY_ENABLED`, `FLYWAY_USER`, `FLYWAY_PASSWORD` | Por defecto `false`. La ejecución explícita requiere la cuenta de despliegue en la misma base. No definir `SPRING_FLYWAY_URL` ni usar una conexión alternativa del pool. |
 | `APP_TIME_ZONE` | Por defecto `America/Lima`. Los datos técnicos se guardan en UTC y se convierten para las fechas del Excel y los cortes de ingresos. |
-| `DEMO_DATA_ENABLED` | Mantener `false`. La carga aislada de demostración se desarrollará en H1. |
+| `DEMO_DATA_ENABLED` | Mantener `false` en `dev`, `test` y `prod`. Solo el lanzador y el ensayo activan la muestra de prueba. |
 | `PAYU_ENV` | `disabled` por defecto. El controlador `/pago` de V1 solo se registra al elegir `sandbox` en dev o en las pruebas. Así se evitan registros a medio crear cuando faltan claves. |
 | `PAYU_MERCHANT_ID`, `PAYU_ACCOUNT_ID`, `PAYU_API_KEY` | Ambos identificadores numéricos y clave obligatorios al habilitar sandbox. Usar solo datos de ensayo. El endpoint de salida está limitado al sandbox. |
 | `PAYU_RESPONSE_URL` | Si se omite, se forma con `APP_URL_PUBLICA` y `/pago/respuesta`. Si se proporciona, debe coincidir exactamente. El retorno actual sigue siendo el de V1. No habilitar cobros reales. |

@@ -44,3 +44,16 @@ Antes de empaquetar una entrega, contrastar el nuevo árbol con el CSV y comprob
 El archivo de bloqueo de V2 fija Angular y CLI 21.2.27, TypeScript 5.9.3 y RxJS 7.8.2. Los nueve paquetes sin marca de desarrollo declaran MIT, Apache 2.0 o 0BSD. Para H2 se prevé Node 22 compatible con la [matriz de Angular](https://angular.dev/reference/versions). Volver a comprobar parches, tipos y compilación al importar la interfaz. El paquete del [aviso de Angular Upgrade](https://github.com/angular/angular/security/advisories/GHSA-xv7p-c2jx-4fj7) está ausente del archivo de bloqueo revisado.
 
 El controlador PostgreSQL de V2, afectado por el [aviso de pgJDBC 42.7.11](https://jdbc.postgresql.org/changelogs/2026-04-28-42.7.11-release/), queda fuera del módulo MySQL. [OpenPDF](https://github.com/LibrePDF/OpenPDF) tampoco forma parte de este JAR. Si se incorpora para los comprobantes, verificar la versión y la opción de licencia aplicable entre LGPL y MPL antes de distribuirla.
+
+## Imágenes de la demostración local
+
+Los seis JPEG de [productos de prueba](../src/test/resources/static/img/productos) se copiaron sin cambios de V2. Su documento `docs/BASE_DE_DATOS.md` identifica las siguientes fuentes de Wikimedia Commons y señala que las imágenes se redimensionaron a 900 px. Conservar los créditos y las licencias al compartir la muestra. Los archivos quedan fuera del JAR de producción.
+
+| Archivo | Autor | Licencia | Fuente |
+|---|---|---|---|
+| `sudadera-con-capucha.jpg` | YoussefTahoun | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | [Hoodie m7agar.jpg](https://commons.wikimedia.org/wiki/File:Hoodie_m7agar.jpg) |
+| `camisa-de-lino.jpg` | Ashjini | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | [Arnaud Rousseau Dress Shirt…](https://commons.wikimedia.org/wiki/File:Arnaud_Rousseau_Dress_Shirt_with_a_Modern_Spread_Collar.jpg) |
+| `polo-oversize.jpg` | Juan de Vojníkov | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | [Ironed black T-shirt (001).JPG](https://commons.wikimedia.org/wiki/File:Ironed_black_T-shirt_(001).JPG) |
+| `polo-basico-premium.jpg` | Juan de Vojníkov | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | [Ironed black T-shirt (003).JPG](https://commons.wikimedia.org/wiki/File:Ironed_black_T-shirt_(003).JPG) |
+| `jean-recto-clasico.jpg` | Hadret | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) | [Woman in red tea-shirt and blue jeans…](https://commons.wikimedia.org/wiki/File:Woman_in_red_tea-shirt_and_blue_jeans_in_Poland-17May2008.jpg) |
+| `jean-skinny-ajustado.jpg` | Revers Jeans | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | [Blauwe jeans, skinny jeans model…](https://commons.wikimedia.org/wiki/File:Blauwe_jeans,_skinny_jeans_model,_merk_Revers_Jeans,_maat_S36,_objectnr_86974-3(1).JPG) |

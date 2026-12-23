@@ -18,8 +18,8 @@ public class Entorno {
 
     static void validar(Environment env) {
         String[] perfiles = env.getActiveProfiles();
-        exigir(perfiles.length == 1 && Set.of("dev", "test", "prod").contains(perfiles[0]),
-                "SPRING_PROFILES_ACTIVE (dev, test o prod)");
+        exigir(perfiles.length == 1 && Set.of("dev", "test", "demo", "prod").contains(perfiles[0]),
+                "SPRING_PROFILES_ACTIVE (dev, test, demo o prod)");
         boolean prueba = perfiles[0].equals("test");
         boolean produccion = perfiles[0].equals("prod");
         String url = valor(env, "spring.datasource.url");
@@ -29,7 +29,20 @@ public class Entorno {
         exigir("false".equals(valor(env, "spring.docker.compose.enabled")), "SPRING_DOCKER_COMPOSE_ENABLED");
         exigir("never".equals(valor(env, "spring.sql.init.mode")), "SPRING_SQL_INIT_MODE");
         boolean migrar = env.getProperty("spring.flyway.enabled", Boolean.class, false);
-        if (prueba) {
+        boolean demo = perfiles[0].equals("demo");
+        exigir(Boolean.toString(demo).equals(valor(env, "app.demo")), "DEMO_DATA_ENABLED");
+        if (demo) {
+            exigir(Entorno.class.getResource("/db/demo/catalogo.sql") != null, "recursos de prueba");
+            exigir("127.0.0.1".equals(valor(env, "server.address")), "SERVER_ADDRESS");
+            exigir("disabled".equals(valor(env, "app.payu.env")), "PAYU_ENV");
+            exigir(!migrar, "FLYWAY_ENABLED");
+            exigir(url.equals("jdbc:h2:mem:lmll_demo;MODE=MySQL;DB_CLOSE_DELAY=-1")
+                    || url.matches("jdbc:mysql://127\\.0\\.0\\.1:[0-9]{1,5}/lmll_demo\\?allowPublicKeyRetrieval=true&useSSL=false"),
+                    "base aislada de demo");
+        }
+        if (demo && url.startsWith("jdbc:h2:")) {
+            exigir("create-drop".equals(ddl), "DDL de demo en memoria");
+        } else if (prueba) {
             exigir(!migrar, "FLYWAY_ENABLED");
             exigir(url.equals("jdbc:h2:mem:lmll_test;MODE=MySQL;DB_CLOSE_DELAY=-1"), "base en memoria de test");
             exigir(Set.of("none", "create-drop").contains(ddl), "DDL de test");
@@ -57,7 +70,6 @@ public class Entorno {
         String secure = valor(env, "app.cookie-secure");
         exigir("true".equals(secure) || ("false".equals(secure) && origen.startsWith("http://")
                 && !produccion), "COOKIE_SECURE");
-        exigir("false".equals(valor(env, "app.demo")), "DEMO_DATA_ENABLED");
         exigir(valor(env, "app.jwt.secret").matches("[a-fA-F0-9]{64}"), "JWT_SECRET");
         long ms;
         try {

@@ -175,7 +175,7 @@ class Ensayo:
         check(self.comparable(self.dump(restored)) == self.comparable(backup.read_bytes()), "El respaldo restaurado difiere de " + db)
         print(db, "restaurado en", restored, "con estructura y datos equivalentes")
 
-    def boot(self, db, migrate):
+    def boot(self, db, migrate, profile="dev"):
         jar = APP / "target/proyectomdweb-0.0.1-SNAPSHOT.jar"
         check(jar.is_file(), "Compilar el JAR con Maven Wrapper antes del ensayo")
         with zipfile.ZipFile(jar) as z:
@@ -183,10 +183,12 @@ class Ensayo:
                 check(path.read_bytes() == z.read("BOOT-INF/classes/db/migration/" + path.name),
                       "El JAR no coincide con las migraciones")
         java = Path(self.env["JAVA_HOME"]) / "bin" / ("java.exe" if os.name == "nt" else "java")
-        config = dict(self.env, SPRING_PROFILES_ACTIVE="dev", SERVER_PORT="0", SERVER_ADDRESS="127.0.0.1",
+        config = dict(self.env, SPRING_PROFILES_ACTIVE=profile, SERVER_PORT="0", SERVER_ADDRESS="127.0.0.1",
                       DB_URL=f"jdbc:mysql://127.0.0.1:{self.port}/{db}?allowPublicKeyRetrieval=true&useSSL=false",
                       DB_USERNAME="app", DB_PASSWORD=self.app_pw, JWT_SECRET=secrets.token_hex(32),
                       PAYU_ENV="disabled", DEMO_DATA_ENABLED="false")
+        if profile == "prod":
+            config.update(APP_URL_PUBLICA="https://tienda.example.test", COOKIE_SECURE="true")
         if migrate:
             config.update(FLYWAY_ENABLED="true", FLYWAY_USER="migrador", FLYWAY_PASSWORD=self.mig_pw)
         log_path = self.root / (db + ".log")
