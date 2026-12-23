@@ -1,8 +1,8 @@
 package com.proyectomdweb.proyectomdweb.config;
 
-import com.proyectomdweb.proyectomdweb.config.JwtAuthenticationFilter;
 import com.proyectomdweb.proyectomdweb.service.CustomUserDetailsService;
-import lombok.RequiredArgsConstructor;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -13,59 +13,70 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.csrf.*;
+import org.springframework.http.HttpMethod;
 
 @Configuration
 @EnableWebSecurity
-@RequiredArgsConstructor
 public class SecurityConfig {
-
-    private final JwtAuthenticationFilter jwtAuthFilter;
-    private final CustomUserDetailsService customUserDetailsService;
-
     @Bean
-    public org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer webSecurityCustomizer() {
-        return (web) -> web.ignoring().requestMatchers("/css/**", "/js/**", "/img/**","/favicon.ico");
+    CookieCsrfTokenRepository csrfRepository(@Value("${app.cookie-secure}") boolean segura) {
+        var repo = CookieCsrfTokenRepository.withHttpOnlyFalse();
+        repo.setCookieCustomizer(c -> c.path("/").secure(segura).sameSite("Lax"));
+        return repo;
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        http
-
-            .csrf(csrf -> csrf.disable())
+    SecurityFilterChain securityFilterChain(HttpSecurity http, JwtAuthenticationFilter jwt,
+                                          CookieCsrfTokenRepository csrfRepository) throws Exception {
+        http.csrf(csrf -> csrf.spa().csrfTokenRepository(csrfRepository))
             .authorizeHttpRequests(auth -> auth
-                // 1. Las rutas de administración son estrictamente para el rol ADMIN
-                .requestMatchers("/admin/**").hasRole("ADMIN")
-                // 2. Rutas publicas: Cualquiera puede entrar a ver la tienda y los recursos (CSS, JS, Imágenes)
-                .requestMatchers("/","/productos","/productos/**", "/carrito","/pago/**","/pedidos**" ,"/auth/**","/favicon.ico").permitAll()
-                
-                // 3. Todo lo demás (ej: todo lo que se va a agregar y testar) permitida
-                .anyRequest().authenticated() //(Puede que vuelva).permitAll()
-            )
-            // Se apagan las sesiones de servidor nativas. 
-            .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            
-            // Se agrega el filtro de Cookies/JWT antes del filtro nativo de Spring
-            .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
-
+                .requestMatchers("/css/**", "/js/**", "/img/**", "/favicon.ico").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/auth/csrf").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/registro", "/api/auth/logout").permitAll()
+                .requestMatchers("/api/admin/**", "/admin/**").hasRole("ADMIN")
+                .requestMatchers("/api/**").authenticated()
+                .requestMatchers("/", "/productos", "/productos/**", "/carrito", "/pago/**", "/pedidos**", "/auth/**").permitAll()
+                .anyRequest().authenticated())
+            .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .requestCache(c -> c.disable())
+            .logout(l -> l.disable())
+            .exceptionHandling(errors -> errors
+                .authenticationEntryPoint((req, res, ex) -> {
+                    if (ErroresAcceso.esApi(req)) {
+                        ErroresAcceso.json(res, 401, "NO_AUTENTICADO", "Inicia sesión para continuar");
+                    } else {
+                        res.sendRedirect(req.getContextPath() + "/auth/login");
+                    }
+                })
+                .accessDeniedHandler((req, res, ex) -> {
+                    if (ErroresAcceso.esApi(req)) {
+                        boolean csrf = ex instanceof CsrfException;
+                        ErroresAcceso.json(res, 403, csrf ? "CSRF_INVALIDO" : "ACCESO_DENEGADO",
+                                csrf ? "Actualiza la protección CSRF e inténtalo de nuevo" : "No tienes permiso para esta operación");
+                    } else {
+                        res.sendError(HttpServletResponse.SC_FORBIDDEN);
+                    }
+                }))
+            .addFilterBefore(jwt, CsrfFilter.class);
         return http.build();
     }
 
-   @Bean
-    public DaoAuthenticationProvider authenticationProvider() {
-        DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider(customUserDetailsService);
-
-        authProvider.setPasswordEncoder(passwordEncoder());
-        return authProvider;
+    @Bean
+    DaoAuthenticationProvider authenticationProvider(CustomUserDetailsService detalles, PasswordEncoder encoder) {
+        var provider = new DaoAuthenticationProvider(detalles);
+        provider.setPasswordEncoder(encoder);
+        return provider;
     }
 
     @Bean
-    public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
+    AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
         return config.getAuthenticationManager();
     }
+
     @Bean
-    public PasswordEncoder passwordEncoder() {
+    PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 }

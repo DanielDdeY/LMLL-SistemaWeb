@@ -1,6 +1,6 @@
 # Configuración de La Moda te Llama
 
-**H1 · Parte 1.3 completada** · Las seis migraciones de MySQL crean el esquema vacío. El perfil de prueba usa H2 en memoria. El registro público asigna CLIENTE incluso con el correo de administrador de V1. En la sección de [instalación limpia](#instalación-limpia-con-flyway) se explica cómo preparar una base local permanente. Evitar la exposición pública de esta versión. La protección CSRF y el alta controlada del administrador están previstas en H2.
+**H2 · Parte 2.1** · Las siete migraciones de MySQL crean el esquema y el registro de sesiones revocables. El perfil de prueba usa H2 en memoria. El registro público asigna CLIENTE incluso con el correo de administrador de V1. En la sección de [instalación limpia](#instalación-limpia-con-flyway) se explica cómo preparar una base local permanente. Evitar la exposición pública de esta versión. La protección CSRF está activa. El alta controlada del primer administrador corresponde a 2.2. El [contrato de autenticación local](autenticacion-local.md) detalla las rutas, las cookies y la actualización desde V006.
 
 ## Probar la copia
 
@@ -51,7 +51,7 @@ Con JDK 21, Python 3 y los binarios de MySQL 8.4 disponibles, ajustar la ruta lo
 python -B .\ops\mysql\probar_demo.py --mysql-bin 'C:\mysql-8.4\bin'
 ```
 
-[El ensayo](../ops/mysql/probar_demo.py) requiere el JAR recién compilado y reutiliza la caché de Maven en modo sin conexión. Inicializa un servidor temporal en 127.0.0.1 y comprueba la identidad del directorio de datos antes de crear el esquema. Aplica las seis migraciones con una cuenta separada y valida el JAR bajo `prod` sin cargar datos. Arranca dos veces `demo` con permisos de lectura y escritura de datos, ejecuta `MysqlDemoIT` y compara las filas de las 21 tablas. Al terminar cierra su servidor y retira los datos temporales. Los resultados de JUnit quedan en `target/surefire-reports`. La prueba explícita de MySQL es independiente de `clean verify`.
+[El ensayo](../ops/mysql/probar_demo.py) requiere el JAR recién compilado y reutiliza la caché de Maven en modo sin conexión. Inicializa un servidor temporal en 127.0.0.1 y comprueba la identidad del directorio de datos antes de crear el esquema. Aplica las siete migraciones con una cuenta separada y valida el JAR bajo `prod` sin cargar datos. Arranca dos veces `demo` con permisos de lectura y escritura de datos, ejecuta `MysqlDemoIT` y `MysqlAccesoIT` y compara las filas de las 22 tablas. Al terminar cierra su servidor y retira los datos temporales. Los resultados de JUnit quedan en `target/surefire-reports`. La prueba explícita de MySQL es independiente de `clean verify`.
 
 ## Perfiles
 
@@ -120,7 +120,7 @@ try {
 }
 ```
 
-3. Verificar que Flyway aplica seis versiones en una base vacía y que Hibernate valida el esquema. Al ver `Started ProyectomdwebApplication`, detener con Ctrl+C. Confirmar que las credenciales de migración ya no están en la terminal. Arrancar normalmente con `& "$env:JAVA_HOME\bin\java.exe" -jar target/proyectomdweb-0.0.1-SNAPSHOT.jar`. Para comprobar las versiones desde MySQL se puede ejecutar [el informe de solo lectura](../ops/mysql/verificar_esquema.sql).
+3. Verificar que Flyway aplica siete versiones en una base vacía y que Hibernate valida el esquema. Al ver `Started ProyectomdwebApplication`, detener con Ctrl+C. Confirmar que las credenciales de migración ya no están en la terminal. Arrancar normalmente con `& "$env:JAVA_HOME\bin\java.exe" -jar target/proyectomdweb-0.0.1-SNAPSHOT.jar`. Para comprobar las versiones desde MySQL se puede ejecutar [el informe de solo lectura](../ops/mysql/verificar_esquema.sql).
 4. Si se repite el paso 2 sobre la misma instalación, Flyway verifica las sumas y omite las versiones ya aplicadas. No modificar las migraciones publicadas. Añadir una versión posterior para cambios futuros. Si una sentencia falla, revisar el historial y el estado físico antes de reintentar. No habilitar `baseline` ni `clean` para sortear un error.
 5. En desarrollo, para probar el panel en una **base local desechable**, registrar primero una cuenta propia, asignar el rol de forma explícita con una cuenta autorizada de MySQL y volver a iniciar sesión. Por ejemplo, para una cuenta de prueba creada con ese correo, `UPDATE usuarios SET rol = 'ADMIN' WHERE email = 'prueba@example.test' AND rol = 'CLIENTE'`. Verificar que se modificó una sola fila. La muestra de usuarios y catálogo corresponde a 1.3.
 

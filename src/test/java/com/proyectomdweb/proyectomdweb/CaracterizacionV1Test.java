@@ -6,6 +6,9 @@ import com.proyectomdweb.proyectomdweb.repository.*;
 import jakarta.servlet.http.Cookie;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.BeforeEach;
+import java.util.Map;
+import java.util.HashMap;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.ArgumentCaptor;
@@ -28,8 +31,10 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.mockito.Mockito.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -54,6 +59,19 @@ class CaracterizacionV1Test {
     @MockitoBean CategoriaRepository categorias;
     @MockitoBean PedidoRepository pedidos;
     @MockitoBean VentaRepository ventas;
+    @MockitoBean SesionUsuarioRepository sesiones;
+
+    @BeforeEach
+    void almacenamientoDeSesiones() {
+        Map<String, SesionUsuario> datos = new HashMap<>();
+        when(sesiones.save(any())).thenAnswer(i -> {
+            SesionUsuario s = i.getArgument(0);
+            datos.put(s.getId(), s);
+            return s;
+        });
+        when(sesiones.findById(anyString())).thenAnswer(i -> Optional.ofNullable(datos.get(i.getArgument(0))));
+        doAnswer(i -> datos.remove(i.getArgument(0))).when(sesiones).deleteById(anyString());
+    }
 
     private Usuario cliente() {
         Usuario usuario = new Usuario();
@@ -64,7 +82,7 @@ class CaracterizacionV1Test {
     }
 
     private MockHttpServletRequestBuilder registro() {
-        return post("/auth/registro").param("nombre", "Ana").param("email", CORREO)
+        return post("/auth/registro").with(csrf()).param("nombre", "Ana").param("email", CORREO)
                 .param("password", CLAVE).param("telefono", "900000000").param("direccion", "Calle 1");
     }
 
@@ -102,7 +120,8 @@ class CaracterizacionV1Test {
         usuario.setRol(rol);
         usuario.setPassword(encoder.encode(CLAVE));
         when(usuarios.findByEmail(email)).thenReturn(Optional.of(usuario));
-        Cookie cookie = mvc.perform(post("/auth/login").param("username", email).param("password", CLAVE))
+        when(usuarios.findById(17L)).thenReturn(Optional.of(usuario));
+        Cookie cookie = mvc.perform(post("/auth/login").with(csrf()).param("username", email).param("password", CLAVE))
                 .andExpect(redirectedUrl(destino)).andExpect(cookie().httpOnly("jwt_token", true))
                 .andExpect(cookie().maxAge("jwt_token", 1800))
                 .andExpect(cookie().attribute("jwt_token", "SameSite", "Lax"))
@@ -116,7 +135,7 @@ class CaracterizacionV1Test {
         Cookie sesion = iniciarSesion("interno@example.test", "/admin/dashboard", Rol.ADMIN);
         mvc.perform(get("/admin/productos").cookie(sesion))
                 .andExpect(status().isOk()).andExpect(view().name("admin/lista-productos"));
-        mvc.perform(get("/auth/logout").cookie(sesion)).andExpect(redirectedUrl("/"))
+        mvc.perform(post("/auth/logout").with(csrf()).cookie(sesion)).andExpect(redirectedUrl("/"))
                 .andExpect(cookie().maxAge("jwt_token", 0)).andExpect(cookie().path("jwt_token", "/"));
     }
 
@@ -125,7 +144,7 @@ class CaracterizacionV1Test {
         Cookie invalida = new Cookie("jwt_token", "sesion-invalida");
         mvc.perform(get("/productos").cookie(invalida)).andExpect(status().isOk())
                 .andExpect(view().name("productos"));
-        mvc.perform(get(EXCEL).cookie(invalida)).andExpect(status().isForbidden());
+        mvc.perform(get(EXCEL).cookie(invalida)).andExpect(redirectedUrl("/auth/login"));
         verify(ventas, never()).findAll();
     }
 
@@ -140,7 +159,7 @@ class CaracterizacionV1Test {
         Usuario usuario = cliente();
         usuario.setPassword(encoder.encode(CLAVE));
         when(usuarios.findByEmail(CORREO)).thenReturn(Optional.of(usuario));
-        mvc.perform(post("/auth/login").param("username", CORREO).param("password", "incorrecta"))
+        mvc.perform(post("/auth/login").with(csrf()).param("username", CORREO).param("password", "incorrecta"))
                 .andExpect(redirectedUrl("/auth/login?error=true")).andExpect(cookie().doesNotExist("jwt_token"));
     }
 
@@ -169,7 +188,7 @@ class CaracterizacionV1Test {
     }
 
     private MockHttpServletRequestBuilder guardar(String precio) {
-        return post("/admin/productos/guardar").param("nombre", "Saco verde").param("genero", "Unisex")
+        return post("/admin/productos/guardar").with(csrf()).param("nombre", "Saco verde").param("genero", "Unisex")
                 .param("imagenUrl", "/img/verde.jpg").param("precioBase", precio)
                 .param("disponibilidad", "true").param("categoriaId", "8");
     }
@@ -230,9 +249,10 @@ class CaracterizacionV1Test {
             return venta;
         });
 
-        mvc.perform(post("/pago/procesar-local").cookie(sesion)
+        mvc.perform(post("/pago/procesar-local").with(csrf()).cookie(sesion)
                         .param("total", "99.90").param("tipoComprobante", tipo.name()))
                 .andExpect(status().isOk()).andExpect(view().name("payu-redirect"))
+                .andExpect(content().string(not(containsString("name=\"_csrf\""))))
                 .andExpect(model().attribute("referenceCode", "LMLL-VENTA-93"))
                 .andExpect(model().attribute("currency", "PEN"))
                 .andExpect(model().attribute("buyerEmail", CORREO))

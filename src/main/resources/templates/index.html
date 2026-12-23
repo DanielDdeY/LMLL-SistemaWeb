@@ -97,9 +97,9 @@
                 Hola, <strong style="color: var(--txt);" sec:authentication="name"></strong>
               </span>
               
-              <a th:href="@{/auth/logout}" class="btn-lmll" style="background-color: #ffffff; color: #000000; border: none; padding: 0.45rem 0.8rem;" title="Cerrar Sesión">
+              <form th:action="@{/auth/logout}" method="post" class="m-0"><button type="submit" class="btn-lmll" style="background-color: #ffffff; color: #000000; border: none; padding: 0.45rem 0.8rem;" title="Cerrar Sesión">
                 <i class="bi bi-box-arrow-right m-0" style="font-size: 1.1rem;"></i>
-              </a>
+              </button></form>
             </div>
 
           </div>

@@ -37,7 +37,8 @@
                 <i class="bi bi-exclamation-triangle-fill me-2"></i> Este correo electrónico ya está registrado.
             </div>
 
-            <form th:action="@{/auth/registro}" method="POST" class="text-start">
+            <p th:if="${param.error != null and param.error[0] == 'datos'}" role="alert">Revisa los datos. La contraseña admite al menos 6 caracteres y hasta 72 bytes.</p>
+<form th:action="@{/auth/registro}" method="POST" class="text-start">
                 
                 <div class="row g-3 mb-3">
                     <div class="col-12">

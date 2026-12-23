@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><title>Cerrar sesión · La Moda te Llama</title>
+<link rel="stylesheet" th:href="@{/css/styles.css}"></head>
+<body><main class="container"><h1>Cerrar sesión</h1>
+<form th:action="@{/auth/logout}" method="post"><button class="btn-lmll" type="submit">Cerrar sesión</button></form>
+<a th:href="@{/}">Volver a la tienda</a></main></body></html>

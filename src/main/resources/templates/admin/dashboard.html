@@ -30,12 +30,11 @@
         <a th:href="@{/admin/estadisticas}"
         ><i class="bi bi-cart-check me-2"></i> Ventas e Ingresos</a>
 
-        <a
-          th:href="@{/auth/logout}"
-          class="mt-auto border-top border-dark text-danger"
+        <form th:action="@{/auth/logout}" method="post" class="mt-auto border-top border-dark"><button type="submit"
+          class="border-0 bg-transparent text-danger w-100 text-start p-3"
         >
           <i class="bi bi-box-arrow-left me-2"></i> Cerrar Sesión
-        </a>
+        </button></form>
       </div>
 
       <div class="flex-grow-1 p-5">

@@ -15,6 +15,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
 import static org.assertj.core.api.Assertions.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -37,7 +38,7 @@ class DemoTest {
 
     @Test
     void accesoLocalYCatalogoConFotos() throws Exception {
-        mvc.perform(post("/auth/login").param("username", "admin@example.test").param("password", ADMIN))
+        mvc.perform(post("/auth/login").with(csrf()).param("username", "admin@example.test").param("password", ADMIN))
                 .andExpect(redirectedUrl("/admin/dashboard")).andExpect(cookie().exists("jwt_token"));
         mvc.perform(get("/productos")).andExpect(status().isOk());
         var fotos = db.queryForList("select imagen_url from productos", String.class);

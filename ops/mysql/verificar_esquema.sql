@@ -4,13 +4,13 @@ SELECT DATABASE() AS esquema, VERSION() AS motor;
 SELECT installed_rank, version, script, checksum, success
 FROM flyway_schema_history ORDER BY installed_rank;
 
--- En V006 se esperan 21 tablas InnoDB con utf8mb4_unicode_ci, sin contar Flyway.
+-- En V007 se esperan 22 tablas InnoDB con utf8mb4_unicode_ci, sin contar Flyway.
 SELECT engine, table_collation, COUNT(*) AS tablas
 FROM information_schema.tables
 WHERE table_schema = DATABASE() AND table_name <> 'flyway_schema_history'
 GROUP BY engine, table_collation;
 
--- En V006 se esperan 21 PK, 28 FK, 21 UNIQUE y 39 CHECK.
+-- En V007 se esperan 22 PK, 29 FK, 21 UNIQUE y 40 CHECK.
 SELECT constraint_type, COUNT(*) AS cantidad
 FROM information_schema.table_constraints
 WHERE table_schema = DATABASE() AND table_name <> 'flyway_schema_history'

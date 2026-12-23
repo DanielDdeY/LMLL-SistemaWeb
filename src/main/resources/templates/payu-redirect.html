@@ -15,7 +15,7 @@
     <h2>Conectando de forma segura con PayU...</h2>
     <p>Por favor, no cierres ni recargues esta ventana.</p>
 
-    <form id="payu-form" method="POST" th:action="${payuUrl}">
+    <form id="payu-form" method="POST" th:attr="action=${payuUrl}">
       <input type="hidden" name="merchantId" th:value="${merchantId}" />
       <input type="hidden" name="accountId" th:value="${accountId}" />
       <input type="hidden" name="description" th:value="${description}" />

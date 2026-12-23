@@ -34,6 +34,8 @@ public class UsuarioServiceIm implements UsuarioService {
         Usuario nuevoUsuario    = usuarioMapper.toEntity(registroDTO);
         
         // 2. Lógica de seguridad: Encriptar
+        nuevoUsuario.setRol(com.proyectomdweb.proyectomdweb.model.Rol.CLIENTE);
+        nuevoUsuario.setActivo(true);
         nuevoUsuario.setPassword(passwordEncoder.encode(registroDTO.getPassword()));
         
         // 3. Guardar en BD
