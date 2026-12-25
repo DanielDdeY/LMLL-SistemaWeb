@@ -1,0 +1,3 @@
+<section class="container py-5" style="max-width:600px"><span class="lm-eyebrow">Mi cuenta</span><h1>Cerrar sesión</h1>
+@if (error()) { <div class="lm-alert lm-alert--danger" role="alert">{{ error() }}</div> }
+<p>Confirma para cerrar la sesión en este navegador.</p><div class="d-flex gap-3"><button class="lm-btn lm-btn--primary" (click)="salir()" [disabled]="enviando()">{{ enviando() ? 'Cerrando…' : 'Cerrar sesión' }}</button><a class="lm-btn lm-btn--outline" routerLink="/">Volver a la tienda</a></div></section>

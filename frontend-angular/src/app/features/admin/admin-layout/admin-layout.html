@@ -1,0 +1,90 @@
+<!-- Barra lateral: secciones según el rol (permisos.ts) -->
+<aside
+  id="adm-menu"
+  class="adm-sidebar"
+  [class.is-open]="menuAbierto()"
+  [attr.inert]="!escritorio() && !menuAbierto() ? '' : null"
+  [attr.role]="escritorio() ? null : 'dialog'"
+  [attr.aria-modal]="!escritorio() && menuAbierto() ? 'true' : null"
+  [attr.aria-label]="escritorio() ? null : 'Menú del panel'"
+  [appFocusTrap]="!escritorio() && menuAbierto()"
+>
+  <div class="adm-sidebar__brand">
+    <a routerLink="/admin/dashboard" class="adm-sidebar__logo" aria-label="Panel de La Moda te Llama — Inicio">
+      <img [src]="theme.logoUrl()" alt="" width="830" height="406" />
+    </a>
+    <span class="adm-sidebar__tag">Panel</span>
+    <button type="button" class="lm-icon-btn lm-icon-btn--sm adm-sidebar__close" (click)="cerrarMenu()" aria-label="Cerrar menú">
+      <i class="bi bi-x-lg" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <nav class="adm-nav" aria-label="Secciones del panel">
+    @for (grupo of menu(); track grupo.titulo) {
+      <p class="adm-nav__group" [id]="'grupo-' + $index">{{ grupo.titulo }}</p>
+      <ul class="adm-nav__list" [attr.aria-labelledby]="'grupo-' + $index">
+        @for (s of grupo.secciones; track s.id) {
+          <li>
+            @if (s.id === 'dashboard') {
+            <a class="adm-nav__link" [routerLink]="s.ruta" routerLinkActive="is-active" ariaCurrentWhenActive="page">
+              <i class="bi" [class]="'bi-' + s.icono" aria-hidden="true"></i><span>{{ s.etiqueta }}</span>
+            </a>
+            } @else {
+            <a class="adm-nav__link" [href]="s.id === 'productos' ? '/admin/productos' : '/admin/estadisticas'">
+              <i class="bi" [class]="'bi-' + s.icono" aria-hidden="true"></i><span>{{ s.etiqueta }}</span>
+            </a>
+            }
+          </li>
+        }
+      </ul>
+    }
+  </nav>
+
+  <div class="adm-sidebar__foot">
+    <a routerLink="/" class="adm-nav__link">
+      <i class="bi bi-shop" aria-hidden="true"></i><span>Volver a la tienda</span>
+    </a>
+    <a routerLink="/auth/logout" class="adm-nav__link">
+      <i class="bi bi-box-arrow-right" aria-hidden="true"></i><span>Cerrar sesión</span>
+    </a>
+  </div>
+</aside>
+
+<div class="adm-backdrop" [class.is-open]="menuAbierto()" (click)="cerrarMenu()" aria-hidden="true"></div>
+
+<div class="adm-main">
+  <header class="adm-topbar">
+    <button type="button" class="lm-icon-btn adm-topbar__menu" (click)="abrirMenu()" aria-label="Abrir menú del panel"
+            aria-controls="adm-menu" [attr.aria-expanded]="menuAbierto()">
+      <i class="bi bi-list" aria-hidden="true"></i>
+    </button>
+
+    <p class="adm-topbar__title">
+      <span class="adm-topbar__eyebrow">Panel</span>
+      @if (seccionActual(); as s) {
+        <i class="bi bi-chevron-right" aria-hidden="true"></i><span>{{ s.etiqueta }}</span>
+      }
+    </p>
+
+    <div class="adm-topbar__actions">
+      <a routerLink="/" class="lm-btn lm-btn--ghost lm-btn--sm adm-topbar__store">
+        <i class="bi bi-shop" aria-hidden="true"></i><span>Volver a la tienda</span>
+      </a>
+      <button type="button" class="lm-icon-btn lm-icon-btn--sm" (click)="theme.alternar()"
+              [attr.aria-label]="theme.esOscuro() ? 'Usar tema claro' : 'Usar tema oscuro'">
+        <i class="bi" [class.bi-sun]="theme.esOscuro()" [class.bi-moon]="!theme.esOscuro()" aria-hidden="true"></i>
+      </button>
+      <div class="adm-user">
+        <span class="adm-user__avatar" aria-hidden="true">{{ iniciales() || '?' }}</span>
+        <span class="adm-user__info">
+          <span class="adm-user__name">{{ nombre() }}</span>
+          <span class="adm-user__role">{{ rol() }}</span>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <div class="adm-content">
+    <router-outlet />
+  </div>
+</div>

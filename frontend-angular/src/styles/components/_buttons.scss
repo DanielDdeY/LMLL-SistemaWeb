@@ -1,0 +1,195 @@
+// =============================================================
+// Botones
+//   <button class="lm-btn lm-btn--primary">Agregar a la bolsa</button>
+// Variantes: --primary (rojo marca) · --dark (tinta) · --outline ·
+//            --ghost · --link
+// Tamaños:   --sm · --lg · --block (ancho completo) · --icon (cuadrado)
+// Botón de icono circular (header, tarjetas): .lm-icon-btn
+// =============================================================
+@use '../mixins' as mx;
+
+.lm-btn {
+  --_bg: transparent;
+  --_fg: var(--lm-text);
+  --_bd: transparent;
+  --_bg-hover: var(--_bg);
+  --_fg-hover: var(--_fg);
+  --_bd-hover: var(--_bd);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--lm-space-2);
+  min-height: 46px;
+  padding: 0.7rem 1.5rem;
+  border: 1px solid var(--_bd);
+  border-radius: var(--lm-radius-xs);
+  background: var(--_bg);
+  color: var(--_fg);
+  font-family: var(--lm-font-body);
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  @include mx.label-caps(0.8125rem);
+  @include mx.transition(background-color, color, border-color, box-shadow, transform, opacity);
+
+  &:hover {
+    background: var(--_bg-hover);
+    color: var(--_fg-hover);
+    border-color: var(--_bd-hover);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  &:disabled,
+  &[aria-disabled='true'] {
+    opacity: 0.45;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  .bi {
+    font-size: 1.05em;
+    line-height: 1;
+  }
+
+  // ---- Variantes ----
+  &--primary {
+    --_bg: var(--lm-brand);
+    --_fg: var(--lm-on-brand);
+    --_bd: var(--lm-brand);
+    --_bg-hover: var(--lm-brand-hover);
+    --_bd-hover: var(--lm-brand-hover);
+  }
+
+  &--dark {
+    --_bg: var(--lm-text);
+    --_fg: var(--lm-bg);
+    --_bd: var(--lm-text);
+    --_bg-hover: var(--lm-text-muted);
+    --_bd-hover: var(--lm-text-muted);
+  }
+
+  &--outline {
+    --_fg: var(--lm-text);
+    --_bd: var(--lm-text);
+    --_bg-hover: var(--lm-text);
+    --_fg-hover: var(--lm-bg);
+  }
+
+  &--ghost {
+    --_fg: var(--lm-text);
+    --_bg-hover: var(--lm-surface-2);
+  }
+
+  &--light {
+    // Para usar sobre fotos/fondos oscuros (hero).
+    --_bg: #ffffff;
+    --_fg: #1a1714;
+    --_bd: #ffffff;
+    --_bg-hover: transparent;
+    --_fg-hover: #ffffff;
+  }
+
+  &--link {
+    min-height: auto;
+    padding: 0;
+    --_fg: var(--lm-text);
+    --_fg-hover: var(--lm-brand-text);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  // ---- Tamaños ----
+  &--sm {
+    min-height: 36px;
+    padding: 0.45rem 1rem;
+    font-size: var(--lm-text-2xs);
+  }
+
+  &--lg {
+    min-height: 54px;
+    padding: 0.9rem 2rem;
+    font-size: var(--lm-text-sm);
+  }
+
+  &--block {
+    display: flex;
+    width: 100%;
+  }
+
+  &--icon {
+    min-width: 46px;
+    padding: 0;
+  }
+}
+
+// Botón circular de solo icono. Siempre con aria-label.
+//   <button class="lm-icon-btn" aria-label="Favoritos"><i class="bi bi-heart"></i></button>
+.lm-icon-btn {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--lm-radius-pill);
+  background: transparent;
+  color: var(--lm-text);
+  font-size: 1.2rem;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  @include mx.transition(background-color, color, transform);
+
+  &:hover {
+    background: var(--lm-surface-2);
+  }
+
+  &--sm {
+    width: 34px;
+    height: 34px;
+    font-size: 1rem;
+  }
+
+  // Variante sobre imagen (favorito en la tarjeta de producto).
+  &--glass {
+    background: var(--lm-glass);
+    box-shadow: var(--lm-shadow-sm);
+
+    &:hover {
+      background: var(--lm-bg);
+    }
+  }
+
+  &.is-active {
+    color: var(--lm-brand-text);
+  }
+
+  // Contador (bolsa, favoritos).
+  &__badge {
+    position: absolute;
+    top: 2px;
+    right: 0;
+    display: grid;
+    place-items: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: var(--lm-radius-pill);
+    background: var(--lm-brand);
+    color: var(--lm-on-brand);
+    font-family: var(--lm-font-body);
+    font-size: 0.625rem;
+    font-weight: 700;
+    line-height: 1;
+    pointer-events: none;
+  }
+}

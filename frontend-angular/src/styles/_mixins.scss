@@ -1,0 +1,47 @@
+// =============================================================
+// Mixins de apoyo para los estilos de componentes.
+//   @use 'styles/mixins' as mx;
+// =============================================================
+@forward 'breakpoints';
+
+/// Oculta visualmente pero mantiene el contenido para lectores de pantalla.
+@mixin visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/// Corta el texto a N líneas con "…".
+@mixin line-clamp($lineas: 2) {
+  display: -webkit-box;
+  -webkit-line-clamp: $lineas;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/// Transición estándar de la marca.
+@mixin transition($props...) {
+  transition-property: $props;
+  transition-duration: var(--lm-dur);
+  transition-timing-function: var(--lm-ease);
+}
+
+/// Etiqueta en mayúsculas espaciadas (eyebrow, labels, botones).
+@mixin label-caps($size: var(--lm-text-xs)) {
+  font-size: $size;
+  font-weight: 600;
+  letter-spacing: var(--lm-tracking-caps);
+  text-transform: uppercase;
+}
+
+/// Anillo de foco visible y consistente.
+@mixin focus-ring {
+  outline: 2px solid var(--lm-focus);
+  outline-offset: 2px;
+}

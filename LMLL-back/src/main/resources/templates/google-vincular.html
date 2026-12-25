@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><title>Vincular Google · La Moda te Llama</title>
+<link rel="stylesheet" th:href="@{/css/styles.css}"></head>
+<body><main class="container"><h1>Vincular Google</h1>
+<p>Elige la cuenta de Google con el mismo correo de tu cuenta actual.</p>
+<div id="google-acceso" data-modo="vincular" hidden><div id="google-boton"></div></div>
+<p id="google-error" role="alert" hidden></p>
+<a th:href="@{/}">Volver a la tienda</a></main>
+<script src="/js/google-acceso.js" defer></script></body></html>

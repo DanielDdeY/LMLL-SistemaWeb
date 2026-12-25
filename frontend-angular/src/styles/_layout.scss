@@ -1,0 +1,214 @@
+// =============================================================
+// Layout y tipografía de página: secciones, títulos, breadcrumb,
+// grillas de productos. Usar con la grilla `.container` de Bootstrap.
+// =============================================================
+@use 'mixins' as mx;
+
+app-root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.lm-main {
+  display: block;
+  flex: 1 0 auto;
+  min-height: 60vh;
+
+  &:focus {
+    outline: none;
+  }
+}
+
+// ---------- Secciones ----------
+.lm-section {
+  padding-block: clamp(var(--lm-space-7), 6vw, var(--lm-space-9));
+
+  &--tight {
+    padding-block: clamp(var(--lm-space-6), 4vw, var(--lm-space-8));
+  }
+
+  &--surface {
+    background: var(--lm-surface);
+  }
+}
+
+.lm-section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--lm-space-3) var(--lm-space-5);
+  margin-bottom: var(--lm-space-6);
+
+  &__title {
+    margin: 0;
+    font-size: var(--lm-text-3xl);
+  }
+
+  &__text {
+    margin: var(--lm-space-2) 0 0;
+    max-width: 52ch;
+    color: var(--lm-text-muted);
+  }
+}
+
+// Texto pequeño en mayúsculas sobre los títulos.
+.lm-eyebrow {
+  display: inline-block;
+  margin-bottom: var(--lm-space-2);
+  color: var(--lm-accent-text);
+  @include mx.label-caps;
+}
+
+.lm-title-display {
+  font-family: var(--lm-font-display);
+  font-size: var(--lm-text-display);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+}
+
+.lm-h1 {
+  font-size: var(--lm-text-4xl);
+}
+
+.lm-h2 {
+  font-size: var(--lm-text-3xl);
+}
+
+.lm-h3 {
+  font-size: var(--lm-text-2xl);
+}
+
+.lm-lead {
+  font-size: var(--lm-text-lg);
+  color: var(--lm-text-muted);
+}
+
+.lm-muted {
+  color: var(--lm-text-muted);
+}
+
+.lm-divider {
+  height: 1px;
+  margin: var(--lm-space-5) 0;
+  border: 0;
+  background: var(--lm-border);
+  opacity: 1;
+}
+
+// Enlace de texto con subrayado elegante.
+.lm-link {
+  color: var(--lm-text);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--lm-border-strong);
+  text-underline-offset: 4px;
+  @include mx.transition(text-decoration-color, color);
+
+  &:hover {
+    color: var(--lm-brand-text);
+    text-decoration-color: currentColor;
+  }
+
+  &--caps {
+    @include mx.label-caps;
+    text-decoration: none;
+    border-bottom: 1px solid currentColor;
+    padding-bottom: 2px;
+  }
+}
+
+// ---------- Cabecera de página + breadcrumb ----------
+.lm-page-header {
+  padding-block: var(--lm-space-6) var(--lm-space-5);
+
+  &__title {
+    margin: 0;
+    font-size: var(--lm-text-4xl);
+  }
+
+  &__meta {
+    margin: var(--lm-space-2) 0 0;
+    color: var(--lm-text-muted);
+    font-size: var(--lm-text-sm);
+  }
+}
+
+.lm-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lm-space-2);
+  margin: 0 0 var(--lm-space-3);
+  padding: 0;
+  list-style: none;
+  font-size: var(--lm-text-xs);
+  color: var(--lm-text-muted);
+
+  li + li::before {
+    content: '/';
+    margin-right: var(--lm-space-2);
+    color: var(--lm-text-subtle);
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+
+    &:hover {
+      color: var(--lm-text);
+      text-decoration: underline;
+    }
+  }
+
+  [aria-current='page'] {
+    color: var(--lm-text);
+  }
+}
+
+// ---------- Grilla de productos ----------
+// 2 columnas en móvil, 3 en tablet, 4 en escritorio.
+// `.lm-product-grid--3` limita a 3 columnas (p. ej. con sidebar).
+.lm-product-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--lm-space-6) var(--lm-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @include mx.up(md) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--lm-space-7) var(--lm-space-5);
+  }
+
+  @include mx.up(xl) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  &--3 {
+    @include mx.up(xl) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+}
+
+// Tarjeta/superficie genérica (paneles, resúmenes, formularios).
+.lm-card {
+  background: var(--lm-bg);
+  border: 1px solid var(--lm-border);
+  border-radius: var(--lm-radius-md);
+  padding: var(--lm-space-5);
+
+  &--surface {
+    background: var(--lm-surface);
+  }
+
+  &__title {
+    margin: 0 0 var(--lm-space-4);
+    font-family: var(--lm-font-body);
+    @include mx.label-caps(var(--lm-text-sm));
+  }
+}

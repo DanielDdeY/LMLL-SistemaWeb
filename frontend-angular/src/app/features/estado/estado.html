@@ -1,0 +1,4 @@
+<section class="container py-5 text-center"><span class="lm-eyebrow">{{ codigo() }}</span>
+<h1>{{ codigo() === '403' ? 'Acceso denegado' : 'Página no encontrada' }}</h1>
+<p>{{ codigo() === '403' ? 'Tu cuenta no tiene permiso para entrar en esta sección.' : 'La página que buscas no está disponible.' }}</p>
+<a class="lm-btn lm-btn--primary" routerLink="/">Volver a la tienda</a></section>

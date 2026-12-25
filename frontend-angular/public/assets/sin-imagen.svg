@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" role="img" aria-label="Imagen no disponible">
+  <rect width="600" height="800" fill="#f2eee8"/>
+  <g fill="none" stroke="#cbc3b8" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M230 300 L300 270 L370 300 L430 360 L395 395 L370 375 L370 530 L230 530 L230 375 L205 395 L170 360 Z"/>
+  </g>
+  <text x="300" y="610" text-anchor="middle" font-family="Georgia, serif" font-size="34" fill="#857f77">La Moda te Llama</text>
+</svg>

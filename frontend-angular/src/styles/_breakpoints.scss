@@ -1,0 +1,30 @@
+// =============================================================
+// Breakpoints (mismos valores que Bootstrap 5 para no mezclar
+// criterios). Enfoque mobile-first: usa `up()` casi siempre.
+//
+//   @use 'styles/breakpoints' as bp;
+//   .x { padding: 1rem; @include bp.up(lg) { padding: 2rem; } }
+// =============================================================
+@use 'sass:map';
+
+$breakpoints: (
+  sm: 576px,
+  md: 768px,
+  lg: 992px,
+  xl: 1200px,
+  xxl: 1400px,
+);
+
+/// Desde el breakpoint indicado hacia arriba (min-width).
+@mixin up($bp) {
+  @media (min-width: map.get($breakpoints, $bp)) {
+    @content;
+  }
+}
+
+/// Por debajo del breakpoint indicado (max-width exclusivo).
+@mixin down($bp) {
+  @media (max-width: map.get($breakpoints, $bp) - 0.02px) {
+    @content;
+  }
+}

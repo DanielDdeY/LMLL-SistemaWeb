@@ -1,0 +1,14 @@
+<app-hero-banner />
+<section class="lm-section"><div class="container">
+<div class="lm-section-header"><div><span class="lm-eyebrow">Nuestra colección</span><h2 class="lm-section-header__title">Encuentra tu estilo</h2></div><a class="lm-btn lm-btn--outline" href="/productos">Ver colección <i class="bi bi-arrow-right" aria-hidden="true"></i></a></div>
+@if (error()) { <div class="lm-alert lm-alert--danger" role="alert">{{ error() }} <button class="lm-btn lm-btn--sm" (click)="cargar()">Reintentar</button></div> }
+@if (cargando()) { <p role="status">Cargando colección…</p> }
+<div class="row g-4">
+@for (p of novedades(); track p.id) {
+<div class="col-6 col-md-4 col-lg-3"><article class="lm-product-card">
+<a class="lm-product-card__media" [href]="'/productos#producto-' + p.id"><img [src]="p.imagenUrl" appImgFallback [alt]="p.nombre" loading="lazy" style="width:100%;aspect-ratio:3/4;object-fit:cover"></a>
+<div class="lm-product-card__body"><p class="lm-eyebrow mb-1">{{ p.categoriaNombre }}</p><h3 class="h6 mb-2"><a [href]="'/productos#producto-' + p.id">{{ p.nombre }}</a></h3>
+<span>{{ p.precioBase | currency:'PEN':'S/ ':'1.2-2':'es-PE' }}</span></div></article></div>
+} @empty { @if (!cargando() && !error()) { <p>La colección estará disponible próximamente.</p> } }
+</div></div></section>
+<app-summary-panel [totalProductos]="datos().productos.length" [totalDisponibles]="disponibles().length" [totalCategorias]="datos().categorias.length" [articulosEnBolsa]="bolsa()" />

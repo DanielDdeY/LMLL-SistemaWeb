@@ -1,0 +1,5 @@
+<a class="lm-skip-link" href="#contenido" (click)="saltar($event)">Saltar al contenido</a>
+@if (!enPanel()) { <app-header /> }
+<main id="contenido" class="lm-main" tabindex="-1"><router-outlet /></main>
+@if (!enPanel()) { <app-footer /> }
+<app-toasts />

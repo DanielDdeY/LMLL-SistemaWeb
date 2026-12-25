@@ -1,0 +1,5 @@
+<div [hidden]="!habilitado()">
+<div class="lm-auth__divider">o continúa con</div><div class="lm-auth__google"><div #boton></div></div>
+@if (error()) { <p class="lm-error" role="alert">{{ error() }}</p> }</div>
+
+@if (!consultando() && !habilitado() && avisarNoDisponible()) { <p role="status">Google no está disponible en este momento.</p> }

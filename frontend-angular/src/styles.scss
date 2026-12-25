@@ -1,0 +1,15 @@
+// =============================================================
+// Estilos globales — La Moda te Llama (LMLL)
+// Sistema de diseño documentado en README.md → "Sistema de diseño".
+// Orden: tokens → base → puente Bootstrap → layout → componentes.
+// =============================================================
+@use 'styles/tokens';
+@use 'styles/base';
+@use 'styles/bootstrap-bridge';
+@use 'styles/layout';
+@use 'styles/components/buttons';
+@use 'styles/components/forms';
+@use 'styles/components/badges';
+@use 'styles/components/product-card';
+@use 'styles/components/feedback';
+@use 'styles/components/overlays';

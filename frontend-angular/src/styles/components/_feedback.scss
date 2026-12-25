@@ -1,0 +1,251 @@
+// =============================================================
+// Avisos, carga y estados vacíos
+//   <div class="lm-alert lm-alert--danger" role="alert">...</div>
+//   <div class="lm-skeleton lm-skeleton--text"></div>   (o <app-product-card-skeleton>)
+//   <span class="lm-spinner" role="status"><span class="lm-visually-hidden">Cargando</span></span>
+//   <app-empty-state icono="bag" titulo="..." mensaje="...">[acciones]</app-empty-state>
+// Toasts: ToastService.mostrar(...) + <app-toasts> (ya incluido en app.html)
+// =============================================================
+@use '../mixins' as mx;
+
+// ---------- Alertas ----------
+.lm-alert {
+  --_c: var(--lm-info);
+  --_bg: var(--lm-info-soft);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--lm-space-3);
+  padding: var(--lm-space-3) var(--lm-space-4);
+  border-left: 3px solid var(--_c);
+  border-radius: var(--lm-radius-xs);
+  background: var(--_bg);
+  color: var(--lm-text);
+  font-size: var(--lm-text-sm);
+
+  > .bi {
+    flex-shrink: 0;
+    margin-top: 2px;
+    color: var(--_c);
+  }
+
+  &--success {
+    --_c: var(--lm-success);
+    --_bg: var(--lm-success-soft);
+  }
+
+  &--warning {
+    --_c: var(--lm-warning);
+    --_bg: var(--lm-warning-soft);
+  }
+
+  &--danger {
+    --_c: var(--lm-danger);
+    --_bg: var(--lm-danger-soft);
+  }
+}
+
+// ---------- Skeleton ----------
+.lm-skeleton {
+  display: block;
+  border-radius: var(--lm-radius-xs);
+  background: linear-gradient(
+      100deg,
+      var(--lm-skeleton-base) 30%,
+      var(--lm-skeleton-shine) 50%,
+      var(--lm-skeleton-base) 70%
+    )
+    0 0 / 300% 100%;
+  animation: lm-shimmer 1.4s ease-in-out infinite;
+
+  &--media {
+    aspect-ratio: 3 / 4;
+    border-radius: var(--lm-radius-sm);
+  }
+
+  &--text {
+    height: 0.8rem;
+    margin-block: 0.3rem;
+  }
+
+  &--title {
+    height: 1.4rem;
+    width: 70%;
+  }
+
+  &--circle {
+    border-radius: var(--lm-radius-pill);
+  }
+}
+
+@keyframes lm-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+// ---------- Spinner ----------
+.lm-spinner {
+  display: inline-block;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  vertical-align: -0.2em;
+  animation: lm-spin 0.75s linear infinite;
+
+  &--lg {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+}
+
+@keyframes lm-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// ---------- Estado vacío ----------
+.lm-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 460px;
+  margin: 0 auto;
+  padding: var(--lm-space-8) var(--lm-space-4);
+  text-align: center;
+
+  &__icon {
+    display: grid;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    margin-bottom: var(--lm-space-5);
+    border-radius: var(--lm-radius-pill);
+    background: var(--lm-surface-2);
+    color: var(--lm-text-muted);
+    font-size: 1.75rem;
+  }
+
+  &__title {
+    margin: 0 0 var(--lm-space-2);
+    font-size: var(--lm-text-2xl);
+  }
+
+  &__text {
+    margin: 0 0 var(--lm-space-5);
+    color: var(--lm-text-muted);
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--lm-space-3);
+  }
+}
+
+// ---------- Toasts ----------
+.lm-toasts {
+  position: fixed;
+  right: var(--lm-space-4);
+  bottom: var(--lm-space-4);
+  left: var(--lm-space-4);
+  z-index: var(--lm-z-toast);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--lm-space-2);
+  pointer-events: none;
+
+  @include mx.up(sm) {
+    left: auto;
+    align-items: flex-end;
+  }
+}
+
+.lm-toast {
+  --_c: var(--lm-text-inverse);
+  display: flex;
+  align-items: center;
+  gap: var(--lm-space-3);
+  width: 100%;
+  max-width: 400px;
+  padding: var(--lm-space-3) var(--lm-space-3) var(--lm-space-3) var(--lm-space-4);
+  border-radius: var(--lm-radius-sm);
+  background: var(--lm-surface-inverse);
+  color: var(--lm-text-inverse);
+  box-shadow: var(--lm-shadow-lg);
+  font-size: var(--lm-text-sm);
+  pointer-events: auto;
+  animation: lm-toast-in var(--lm-dur) var(--lm-ease);
+
+  &__icon {
+    flex-shrink: 0;
+    font-size: 1.15rem;
+  }
+
+  &__msg {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__action {
+    flex-shrink: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+    @include mx.label-caps(var(--lm-text-2xs));
+  }
+
+  &__close {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--lm-radius-pill);
+    background: transparent;
+    color: inherit;
+    opacity: 0.75;
+    cursor: pointer;
+
+    &:hover {
+      opacity: 1;
+    }
+  }
+
+  &--success &__icon {
+    color: #6fd39f;
+  }
+
+  &--error &__icon {
+    color: #ff8b80;
+  }
+
+  // En tema oscuro el toast es claro (superficie inversa).
+  :root[data-theme='dark'] &--success &__icon {
+    color: #1d7348;
+  }
+
+  :root[data-theme='dark'] &--error &__icon {
+    color: #b42318;
+  }
+}
+
+@keyframes lm-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}

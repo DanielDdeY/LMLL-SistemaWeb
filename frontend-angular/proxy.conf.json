@@ -1,0 +1,54 @@
+{
+  "/api/**": {
+    "target": "http://127.0.0.1:8080",
+    "secure": false
+  },
+  "/legacy/**": {
+    "target": "http://127.0.0.1:8080",
+    "secure": false
+  },
+  "/img/**": {
+    "target": "http://127.0.0.1:8080",
+    "secure": false
+  },
+  "/css/**": {
+    "target": "http://127.0.0.1:8080",
+    "secure": false
+  },
+  "/js/**": {
+    "target": "http://127.0.0.1:8080",
+    "secure": false
+  },
+  "/productos": {
+    "target": "http://127.0.0.1:8080",
+    "secure": false
+  },
+  "/productos/**": {
+    "target": "http://127.0.0.1:8080",
+    "secure": false
+  },
+  "/carrito": {
+    "target": "http://127.0.0.1:8080",
+    "secure": false
+  },
+  "/pago/**": {
+    "target": "http://127.0.0.1:8080",
+    "secure": false
+  },
+  "/admin/productos": {
+    "target": "http://127.0.0.1:8080",
+    "secure": false
+  },
+  "/admin/productos/**": {
+    "target": "http://127.0.0.1:8080",
+    "secure": false
+  },
+  "/admin/estadisticas": {
+    "target": "http://127.0.0.1:8080",
+    "secure": false
+  },
+  "/admin/estadisticas/**": {
+    "target": "http://127.0.0.1:8080",
+    "secure": false
+  }
+}

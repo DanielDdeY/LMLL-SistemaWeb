@@ -1,0 +1,167 @@
+// =============================================================
+// Campos de formulario
+//   <div class="lm-field">
+//     <label class="lm-label" for="email">Correo</label>
+//     <input class="lm-input" id="email" type="email" aria-describedby="email-ayuda">
+//     <p class="lm-help" id="email-ayuda">Te enviaremos la boleta.</p>
+//     <p class="lm-error">Ingresa un correo válido</p>   (con aria-invalid="true" en el input)
+//   </div>
+// Input + botón pegados: <div class="lm-input-group"> input + .lm-btn </div>
+// Checkbox/radio: <label class="lm-check"><input type="checkbox"> Texto</label>
+// =============================================================
+@use '../mixins' as mx;
+
+.lm-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lm-space-2);
+  margin-bottom: var(--lm-space-4);
+}
+
+.lm-label {
+  color: var(--lm-text);
+  @include mx.label-caps(var(--lm-text-2xs));
+}
+
+.lm-input,
+.lm-select,
+.lm-textarea {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid var(--lm-border-strong);
+  border-radius: var(--lm-radius-xs);
+  background-color: var(--lm-bg);
+  color: var(--lm-text);
+  font-family: var(--lm-font-body);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  appearance: none;
+  @include mx.transition(border-color, box-shadow, background-color);
+
+  &::placeholder {
+    color: var(--lm-text-subtle);
+  }
+
+  &:hover {
+    border-color: var(--lm-text-muted);
+  }
+
+  &:focus,
+  &:focus-visible {
+    outline: none;
+    border-color: var(--lm-text);
+    box-shadow: 0 0 0 1px var(--lm-text);
+  }
+
+  &[aria-invalid='true'],
+  &.is-invalid,
+  &.ng-invalid.ng-touched {
+    border-color: var(--lm-danger);
+    box-shadow: 0 0 0 1px var(--lm-danger);
+  }
+
+  &:disabled {
+    background-color: var(--lm-surface-2);
+    color: var(--lm-text-muted);
+    cursor: not-allowed;
+  }
+}
+
+.lm-select {
+  padding-right: 2.5rem;
+  background-image: var(--lm-select-arrow);
+  background-repeat: no-repeat;
+  background-position: right 0.85rem center;
+  background-size: 14px;
+  cursor: pointer;
+}
+
+.lm-textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.lm-input-group {
+  display: flex;
+  align-items: stretch;
+
+  > .lm-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
+  > .lm-btn {
+    flex-shrink: 0;
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+  }
+}
+
+// Input con icono a la izquierda (buscador).
+.lm-input-icon {
+  position: relative;
+
+  > .bi {
+    position: absolute;
+    top: 50%;
+    left: 0.9rem;
+    transform: translateY(-50%);
+    color: var(--lm-text-muted);
+    pointer-events: none;
+  }
+
+  > .lm-input {
+    padding-left: 2.6rem;
+  }
+}
+
+.lm-help {
+  margin: 0;
+  color: var(--lm-text-muted);
+  font-size: var(--lm-text-xs);
+}
+
+.lm-error {
+  display: flex;
+  align-items: center;
+  gap: var(--lm-space-1);
+  margin: 0;
+  color: var(--lm-danger);
+  font-size: var(--lm-text-xs);
+  font-weight: 500;
+
+  &::before {
+    content: '\F333'; // bi-exclamation-circle
+    font-family: 'bootstrap-icons';
+  }
+}
+
+.lm-check {
+  display: flex;
+  align-items: center;
+  gap: var(--lm-space-3);
+  min-height: 32px;
+  color: var(--lm-text);
+  font-size: var(--lm-text-sm);
+  cursor: pointer;
+
+  input[type='checkbox'],
+  input[type='radio'] {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--lm-text);
+    cursor: pointer;
+  }
+
+  &__count {
+    margin-left: auto;
+    color: var(--lm-text-subtle);
+    font-size: var(--lm-text-xs);
+  }
+}

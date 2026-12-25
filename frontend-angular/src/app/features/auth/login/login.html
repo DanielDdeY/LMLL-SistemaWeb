@@ -1,0 +1,15 @@
+<div class="lm-auth"><div class="lm-auth__media" aria-hidden="true"><img src="/ui/assets/hero-calle.jpg" alt="" width="1200" height="1500"><div class="lm-auth__quote"><span>La Moda te Llama</span><p>Estilo que nace en el Perú.</p></div></div>
+<div class="lm-auth__panel"><div class="lm-auth__box"><span class="lm-eyebrow">Mi cuenta</span><h1 class="lm-auth__title">Ingresa a tu cuenta</h1><p class="lm-auth__intro">Tu colección y tus pedidos, en un solo lugar.</p>
+@if (auth.sesionExpirada()) { <div class="lm-alert lm-alert--warning" role="status">Tu sesión expiró. Ingresa de nuevo para continuar.</div> }
+@if (registroCorrecto) { <div class="lm-alert" role="status">Tu cuenta se creó correctamente. Ya puedes ingresar.</div> }
+@if (error()) { <div class="lm-alert lm-alert--danger" role="alert" data-testid="login-error">{{ error() }}</div> }
+<form [formGroup]="form" (ngSubmit)="ingresar()" novalidate>
+<div class="lm-field"><label class="lm-label" for="login-email">Correo</label><input class="lm-input" id="login-email" type="email" formControlName="email" autocomplete="email" placeholder="tu@correo.com" [attr.aria-invalid]="form.controls.email.touched && form.controls.email.invalid">
+@if (form.controls.email.touched && form.controls.email.invalid) { <p class="lm-error">Ingresa un correo válido.</p> }</div>
+<div class="lm-field"><label class="lm-label" for="login-password">Contraseña</label><div class="lm-auth__password"><input class="lm-input" id="login-password" [type]="mostrarClave() ? 'text' : 'password'" formControlName="password" autocomplete="current-password">
+<button class="lm-icon-btn lm-auth__eye" type="button" (click)="mostrarClave.set(!mostrarClave())" [attr.aria-label]="mostrarClave() ? 'Ocultar contraseña' : 'Mostrar contraseña'"><i class="bi bi-eye" aria-hidden="true"></i></button></div>
+@if (form.controls.password.touched && form.controls.password.invalid) { <p class="lm-error">Ingresa tu contraseña.</p> }</div>
+<button class="lm-btn lm-btn--primary w-100" type="submit" [disabled]="enviando()">{{ enviando() ? 'Ingresando…' : 'Ingresar' }}</button></form>
+<app-google-sign-in (credential)="google($event)" />
+<p class="lm-auth__footer">¿Aún no tienes cuenta? <a class="lm-link" routerLink="/auth/registro">Crear cuenta</a></p>
+</div></div></div>

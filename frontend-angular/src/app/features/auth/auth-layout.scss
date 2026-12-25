@@ -1,0 +1,156 @@
+// Estilos compartidos de /auth/login y /auth/registro.
+@use 'styles/mixins' as mx;
+
+:host {
+  display: block;
+}
+
+.lm-auth {
+  display: grid;
+  min-height: calc(100vh - 180px);
+
+  @include mx.up(lg) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  &__media {
+    position: relative;
+    display: none;
+    overflow: hidden;
+    background: var(--lm-surface-inverse);
+
+    @include mx.up(lg) {
+      display: block;
+    }
+
+    img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.85;
+    }
+  }
+
+  &__quote {
+    position: absolute;
+    right: var(--lm-space-6);
+    bottom: var(--lm-space-6);
+    left: var(--lm-space-6);
+    color: #fff;
+    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.45);
+
+    p {
+      margin: 0;
+      font-family: var(--lm-font-display);
+      font-size: var(--lm-text-3xl);
+      line-height: 1.1;
+    }
+
+    span {
+      @include mx.label-caps(var(--lm-text-2xs));
+    }
+  }
+
+  &__panel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--lm-space-6) var(--lm-space-4) var(--lm-space-8);
+
+    @include mx.up(md) {
+      padding: var(--lm-space-8) var(--lm-space-6);
+    }
+  }
+
+  &__box {
+    width: 100%;
+    max-width: 440px;
+  }
+
+  &__title {
+    margin: 0 0 var(--lm-space-2);
+    font-size: var(--lm-text-4xl);
+  }
+
+  &__intro {
+    margin: 0 0 var(--lm-space-5);
+    color: var(--lm-text-muted);
+  }
+
+  .lm-alert {
+    margin-bottom: var(--lm-space-4);
+  }
+
+  &__password {
+    position: relative;
+
+    .lm-input {
+      padding-right: 3rem;
+    }
+  }
+
+  &__eye {
+    position: absolute;
+    top: 50%;
+    right: 4px;
+    transform: translateY(-50%);
+  }
+
+  &__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--lm-space-3);
+  }
+
+  &__divider {
+    display: flex;
+    align-items: center;
+    gap: var(--lm-space-3);
+    margin: var(--lm-space-5) 0;
+    color: var(--lm-text-subtle);
+    @include mx.label-caps(var(--lm-text-2xs));
+
+    &::before,
+    &::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--lm-border);
+    }
+  }
+
+  &__google {
+    display: flex;
+    justify-content: center;
+    min-height: 44px;
+
+    > div {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+    }
+  }
+
+  &__footer {
+    margin: var(--lm-space-5) 0 0;
+    color: var(--lm-text-muted);
+    font-size: var(--lm-text-sm);
+    text-align: center;
+  }
+
+  &__legal {
+    margin: var(--lm-space-4) 0 0;
+    color: var(--lm-text-subtle);
+    font-size: var(--lm-text-xs);
+  }
+
+  &__optional {
+    color: var(--lm-text-subtle);
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+}

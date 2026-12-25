@@ -1,0 +1,413 @@
+// =============================================================
+// Piezas del panel ("modo herramienta": denso y legible). Prefijo `adm-`.
+// Se cargan con AdminLayoutComponent (sin encapsulación) solo en /admin.
+//   .adm-page-header  .adm-panel  .adm-toolbar  .adm-table(--cards)
+//   .adm-kpis/.adm-kpi  .adm-dl  .adm-thumb  .adm-switch  .adm-code
+// =============================================================
+@use 'styles/mixins' as mx;
+
+.adm-page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--lm-space-3);
+  margin-bottom: var(--lm-space-5);
+
+  &__title {
+    margin: 0;
+    font-size: var(--lm-text-2xl);
+  }
+
+  &__meta {
+    margin: var(--lm-space-1) 0 0;
+    color: var(--lm-text-muted);
+    font-size: var(--lm-text-sm);
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--lm-space-2);
+  }
+}
+
+.adm-back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--lm-space-1);
+  margin-bottom: var(--lm-space-2);
+  color: var(--lm-text-muted);
+  font-size: var(--lm-text-sm);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--lm-text);
+  }
+}
+
+// ---------- Paneles ----------
+.adm-panel {
+  border: 1px solid var(--lm-border);
+  border-radius: var(--lm-radius-md);
+  background: var(--lm-bg);
+
+  & + & {
+    margin-top: var(--lm-space-4);
+  }
+
+  &__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--lm-space-2);
+    padding: var(--lm-space-3) var(--lm-space-4);
+    border-bottom: 1px solid var(--lm-border);
+  }
+
+  &__title {
+    margin: 0;
+    font-family: var(--lm-font-body);
+    @include mx.label-caps(var(--lm-text-xs));
+  }
+
+  &__body {
+    padding: var(--lm-space-4);
+  }
+
+  &__footer {
+    padding: var(--lm-space-3) var(--lm-space-4);
+    border-top: 1px solid var(--lm-border);
+  }
+}
+
+// ---------- Filtros ----------
+.adm-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--lm-space-3);
+  padding: var(--lm-space-3) var(--lm-space-4);
+  border-bottom: 1px solid var(--lm-border);
+
+  &__grow {
+    flex: 1 1 220px;
+  }
+}
+
+.adm-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+
+  > span {
+    color: var(--lm-text-muted);
+    @include mx.label-caps(0.625rem);
+  }
+}
+
+// Controles compactos dentro del panel.
+.adm .lm-input,
+.adm .lm-select {
+  min-height: 40px;
+  padding-block: 0.45rem;
+  font-size: var(--lm-text-sm);
+}
+
+.adm .lm-textarea {
+  font-size: var(--lm-text-sm);
+}
+
+.adm .lm-field {
+  margin-bottom: var(--lm-space-3);
+}
+
+// ---------- Tablas ----------
+.adm-table-wrap {
+  overflow-x: auto;
+}
+
+.adm-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--lm-text-sm);
+
+  th {
+    padding: 0.6rem 0.75rem;
+    border-bottom: 1px solid var(--lm-border);
+    background: var(--lm-surface);
+    color: var(--lm-text-muted);
+    text-align: left;
+    white-space: nowrap;
+    @include mx.label-caps(0.625rem);
+  }
+
+  td {
+    padding: 0.6rem 0.75rem;
+    border-bottom: 1px solid var(--lm-border);
+    vertical-align: middle;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  tbody tr:hover td {
+    background: var(--lm-surface);
+  }
+
+  .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .acciones {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  // En móvil cada fila es una tarjeta con etiquetas (td[data-label]).
+  &--cards {
+    @include mx.down(md) {
+      thead {
+        @include mx.visually-hidden;
+      }
+
+      tbody,
+      tr,
+      td {
+        display: block;
+      }
+
+      tr {
+        padding: var(--lm-space-3) var(--lm-space-4);
+        border-bottom: 1px solid var(--lm-border);
+      }
+
+      td {
+        display: flex;
+        justify-content: space-between;
+        gap: var(--lm-space-3);
+        padding: 0.2rem 0;
+        border: 0;
+        text-align: right;
+
+        &[data-label]::before {
+          content: attr(data-label);
+          flex-shrink: 0;
+          color: var(--lm-text-muted);
+          text-align: left;
+          @include mx.label-caps(0.625rem);
+        }
+
+        &.adm-cell-main {
+          justify-content: flex-start;
+          text-align: left;
+        }
+
+        &.acciones {
+          justify-content: flex-end;
+          padding-top: var(--lm-space-2);
+        }
+      }
+
+      tbody tr:hover td {
+        background: transparent;
+      }
+    }
+  }
+}
+
+.adm-table-empty {
+  padding: var(--lm-space-7) var(--lm-space-4);
+  color: var(--lm-text-muted);
+  text-align: center;
+}
+
+.adm-table-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lm-space-2);
+  padding: var(--lm-space-2) var(--lm-space-4);
+  border-top: 1px solid var(--lm-border);
+  color: var(--lm-text-muted);
+  font-size: var(--lm-text-xs);
+
+  .lm-pagination {
+    margin: 0;
+  }
+}
+
+.adm-sub {
+  display: block;
+  color: var(--lm-text-muted);
+  font-size: var(--lm-text-xs);
+}
+
+.adm-code {
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 0.8125rem;
+  letter-spacing: 0.02em;
+}
+
+.adm-thumb {
+  flex-shrink: 0;
+  width: 40px;
+  height: 52px;
+  border-radius: var(--lm-radius-sm);
+  background: var(--lm-surface-2);
+  object-fit: cover;
+}
+
+.adm-prod {
+  display: flex;
+  align-items: center;
+  gap: var(--lm-space-3);
+  min-width: 0;
+  font-weight: 500;
+}
+
+// ---------- Indicadores ----------
+.adm-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
+  gap: var(--lm-space-3);
+  margin-bottom: var(--lm-space-5);
+}
+
+.adm-kpi {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--lm-space-1);
+  padding: var(--lm-space-4);
+  border: 1px solid var(--lm-border);
+  border-radius: var(--lm-radius-md);
+  background: var(--lm-bg);
+  color: inherit;
+  text-decoration: none;
+
+  &__label {
+    display: flex;
+    align-items: center;
+    gap: var(--lm-space-2);
+    color: var(--lm-text-muted);
+    @include mx.label-caps(0.625rem);
+  }
+
+  &__value {
+    // Se ajusta al ancho de la tarjeta para que "S/ 12,345.67" quepa en una línea.
+    font-size: clamp(1.05rem, 15cqi, var(--lm-text-2xl));
+    font-weight: 600;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  &__hint {
+    color: var(--lm-text-muted);
+    font-size: var(--lm-text-xs);
+  }
+
+  &--alert &__value {
+    color: var(--lm-danger);
+  }
+}
+
+a.adm-kpi:hover {
+  border-color: var(--lm-border-strong);
+}
+
+// ---------- Datos clave/valor ----------
+.adm-dl {
+  display: grid;
+  grid-template-columns: minmax(110px, auto) 1fr;
+  gap: var(--lm-space-2) var(--lm-space-4);
+  margin: 0;
+  font-size: var(--lm-text-sm);
+
+  dt {
+    color: var(--lm-text-muted);
+    font-weight: 500;
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+// ---------- Interruptor (activar/desactivar) ----------
+.adm-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--lm-space-2);
+  font-size: var(--lm-text-sm);
+  cursor: pointer;
+
+  input {
+    appearance: none;
+    position: relative;
+    flex-shrink: 0;
+    width: 36px;
+    height: 20px;
+    margin: 0;
+    border-radius: var(--lm-radius-pill);
+    background: var(--lm-border-strong);
+    cursor: pointer;
+    @include mx.transition(background-color);
+
+    &::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--lm-bg);
+      @include mx.transition(transform);
+    }
+
+    &:checked {
+      background: var(--lm-success);
+
+      &::after {
+        transform: translateX(16px);
+      }
+    }
+
+    &:focus-visible {
+      @include mx.focus-ring;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: wait;
+    }
+  }
+}
+
+.adm-dialog {
+  max-width: 460px;
+  padding: var(--lm-space-5);
+
+  h2 {
+    margin: 0 0 var(--lm-space-2);
+    font-size: var(--lm-text-xl);
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--lm-space-2);
+    margin-top: var(--lm-space-5);
+  }
+}

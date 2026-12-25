@@ -1,0 +1,239 @@
+// =============================================================
+// Paneles superpuestos: overlay, sheet (panel lateral) y modal.
+// Usados por la bolsa (cart-drawer), el menú móvil, los filtros
+// móviles del catálogo y la vista rápida.
+//
+//   <div class="lm-overlay" [class.is-open]="abierto" (click)="cerrar()"></div>
+//   <aside class="lm-sheet lm-sheet--right" [class.is-open]="abierto" [attr.inert]="abierto ? null : ''">
+//     <header class="lm-sheet__header">...</header>
+//     <div class="lm-sheet__body">...</div>
+//     <footer class="lm-sheet__footer">...</footer>
+//   </aside>
+//
+// Cerrado = fuera de pantalla + `visibility: hidden` + `inert`: no asoma,
+// no recibe foco y no genera scroll horizontal.
+// =============================================================
+@use '../mixins' as mx;
+
+.lm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--lm-z-overlay);
+  background: var(--lm-overlay);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--lm-dur) var(--lm-ease),
+    visibility 0s linear var(--lm-dur);
+
+  &.is-open {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+}
+
+.lm-sheet {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  z-index: var(--lm-z-sheet);
+  display: flex;
+  flex-direction: column;
+  width: min(var(--lm-sheet-w), 100vw);
+  max-width: 100%;
+  background: var(--lm-bg);
+  color: var(--lm-text);
+  visibility: hidden;
+  transition:
+    transform var(--lm-dur-slow) var(--lm-ease),
+    visibility 0s linear var(--lm-dur-slow),
+    box-shadow var(--lm-dur-slow) var(--lm-ease);
+
+  &--right {
+    right: 0;
+    transform: translate3d(100%, 0, 0);
+  }
+
+  &--left {
+    left: 0;
+    transform: translate3d(-100%, 0, 0);
+  }
+
+  &.is-open {
+    transform: none;
+    visibility: visible;
+    box-shadow: var(--lm-shadow-lg);
+    transition-delay: 0s;
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--lm-space-3);
+    min-height: var(--lm-header-h);
+    padding: var(--lm-space-3) var(--lm-space-3) var(--lm-space-3) var(--lm-space-5);
+    border-bottom: 1px solid var(--lm-border);
+  }
+
+  &__title {
+    margin: 0;
+    font-family: var(--lm-font-body);
+    @include mx.label-caps(var(--lm-text-sm));
+  }
+
+  &__body {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--lm-space-5);
+  }
+
+  &__footer {
+    padding: var(--lm-space-4) var(--lm-space-5) var(--lm-space-5);
+    border-top: 1px solid var(--lm-border);
+    background: var(--lm-surface);
+  }
+}
+
+// ---------- Modal ----------
+.lm-modal {
+  position: fixed;
+  inset: 0;
+  z-index: var(--lm-z-modal);
+  display: grid;
+  place-items: center;
+  padding: var(--lm-space-4);
+  overflow-y: auto;
+
+  &__backdrop {
+    position: fixed;
+    inset: 0;
+    background: var(--lm-overlay);
+    animation: lm-fade-in var(--lm-dur) var(--lm-ease);
+  }
+
+  &__dialog {
+    position: relative;
+    width: 100%;
+    max-width: 960px;
+    max-height: calc(100dvh - 2 * var(--lm-space-4));
+    overflow-y: auto;
+    border-radius: var(--lm-radius-md);
+    background: var(--lm-bg);
+    box-shadow: var(--lm-shadow-lg);
+    animation: lm-modal-in var(--lm-dur-slow) var(--lm-ease);
+  }
+
+  &__close {
+    position: absolute;
+    top: var(--lm-space-2);
+    right: var(--lm-space-2);
+    z-index: 2;
+  }
+}
+
+@keyframes lm-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes lm-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+}
+
+// ---------- Paginación ----------
+.lm-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--lm-space-1);
+  margin: var(--lm-space-7) 0 0;
+  padding: 0;
+  list-style: none;
+
+  &__item {
+    display: grid;
+    place-items: center;
+    min-width: 42px;
+    height: 42px;
+    padding: 0 var(--lm-space-2);
+    border: 1px solid transparent;
+    border-radius: var(--lm-radius-xs);
+    background: transparent;
+    color: var(--lm-text);
+    font-size: var(--lm-text-sm);
+    font-weight: 500;
+    cursor: pointer;
+    @include mx.transition(background-color, border-color, color);
+
+    &:hover:not(:disabled) {
+      border-color: var(--lm-border-strong);
+    }
+
+    &.is-active {
+      background: var(--lm-text);
+      color: var(--lm-bg);
+    }
+
+    &:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+  }
+
+  &__gap {
+    min-width: 24px;
+    color: var(--lm-text-subtle);
+    text-align: center;
+  }
+}
+
+// ---------- Selector de cantidad ----------
+.lm-qty {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--lm-border-strong);
+  border-radius: var(--lm-radius-xs);
+  background: var(--lm-bg);
+
+  &__btn {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--lm-text);
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      background: var(--lm-surface-2);
+    }
+
+    &:disabled {
+      color: var(--lm-text-subtle);
+      cursor: not-allowed;
+    }
+  }
+
+  &__value {
+    min-width: 34px;
+    font-size: var(--lm-text-sm);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+
+  &--sm &__btn {
+    width: 32px;
+    height: 32px;
+  }
+}

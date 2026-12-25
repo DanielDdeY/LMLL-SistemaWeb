@@ -1,0 +1,90 @@
+@use 'styles/mixins' as mx;
+
+// ---------- Menú móvil ----------
+.lm-mobile-menu {
+  width: min(360px, 88vw);
+
+  &__logo {
+    width: auto;
+    height: 38px;
+  }
+
+  &__list {
+    margin: 0 0 var(--lm-space-5);
+    padding: 0;
+    list-style: none;
+  }
+
+  &__link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--lm-space-3) 0;
+    border-bottom: 1px solid var(--lm-border);
+    color: var(--lm-text);
+    font-family: var(--lm-font-display);
+    font-size: var(--lm-text-2xl);
+    font-weight: 500;
+    text-decoration: none;
+
+    .bi {
+      color: var(--lm-text-subtle);
+      font-size: var(--lm-text-sm);
+    }
+
+    &[aria-current='page'] {
+      color: var(--lm-brand-text);
+    }
+  }
+
+  &__label {
+    margin: var(--lm-space-5) 0 var(--lm-space-3);
+    color: var(--lm-text-muted);
+    @include mx.label-caps(var(--lm-text-2xs));
+  }
+
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--lm-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    .lm-chip {
+      text-decoration: none;
+    }
+  }
+
+  &__hello {
+    padding: var(--lm-space-1) 0 var(--lm-space-2);
+    font-family: var(--lm-font-display);
+    font-size: var(--lm-text-xl);
+  }
+
+  &__sub {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    a,
+    button {
+      display: flex;
+      align-items: center;
+      gap: var(--lm-space-3);
+      width: 100%;
+      padding: var(--lm-space-2) 0;
+      border: 0;
+      background: none;
+      color: var(--lm-text);
+      font-size: var(--lm-text-sm);
+      text-align: left;
+      text-decoration: none;
+      cursor: pointer;
+
+      .bi {
+        color: var(--lm-text-muted);
+      }
+    }
+  }
+}

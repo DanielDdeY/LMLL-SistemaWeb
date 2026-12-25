@@ -1,0 +1,122 @@
+// =============================================================
+// Base: estilos de elementos HTML, tipografía y accesibilidad.
+// =============================================================
+@use 'mixins' as mx;
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--lm-header-h) + 1rem);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--lm-bg);
+  color: var(--lm-text);
+  font-family: var(--lm-font-body);
+  font-size: var(--lm-text-base);
+  line-height: var(--lm-leading-normal);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  // Nunca debe existir scroll horizontal en la tienda.
+  overflow-x: clip;
+  transition: background-color var(--lm-dur) var(--lm-ease), color var(--lm-dur) var(--lm-ease);
+}
+
+// Mientras un panel (bolsa, menú, filtros, modal) está abierto.
+body.lm-scroll-lock {
+  overflow: hidden;
+}
+
+h1,
+h2,
+h3,
+h4,
+.lm-display {
+  font-family: var(--lm-font-display);
+  font-weight: 600;
+  line-height: var(--lm-leading-tight);
+  letter-spacing: -0.01em;
+  color: inherit;
+  text-wrap: balance;
+}
+
+h5,
+h6 {
+  font-family: var(--lm-font-body);
+  font-weight: 600;
+  color: inherit;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+img,
+svg,
+video {
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  @include mx.focus-ring;
+}
+
+::selection {
+  background: var(--lm-brand);
+  color: var(--lm-on-brand);
+}
+
+// Enlace "Saltar al contenido" (visible solo con teclado).
+.lm-skip-link {
+  position: fixed;
+  top: var(--lm-space-2);
+  left: var(--lm-space-2);
+  z-index: calc(var(--lm-z-toast) + 1);
+  padding: var(--lm-space-2) var(--lm-space-4);
+  background: var(--lm-surface-inverse);
+  color: var(--lm-text-inverse);
+  border-radius: var(--lm-radius-sm);
+  transform: translateY(-200%);
+  @include mx.label-caps;
+
+  &:focus {
+    transform: none;
+  }
+}
+
+.lm-visually-hidden {
+  @include mx.visually-hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}

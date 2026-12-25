@@ -1,0 +1,22 @@
+<section class="container py-5"><div class="lm-section-header"><div><span class="lm-eyebrow">Mi cuenta</span><h1>Mis pedidos</h1></div><a href="/productos" class="lm-btn lm-btn--outline">Ver colección</a></div>
+@if (cargando()) { <p role="status">Cargando pedidos…</p> }
+@if (error()) { <div class="lm-alert lm-alert--danger" role="alert">{{ error() }} <button class="lm-btn lm-btn--sm" (click)="cargar()">Reintentar</button></div> }
+@if (id()) {
+@if (detalle(); as p) { <article class="p-4 border"><span class="lm-eyebrow">Pedido {{ p.id }}</span><h2 class="h4">{{ p.estado }}</h2>
+<p>Seguimiento <strong>{{ p.codigoSeguimiento }}</strong></p><p>{{ p.total | currency:'PEN':'S/ ':'1.2-2':'es-PE' }}</p>
+@if (p.estado === 'PENDIENTE') { <p>Este pedido está pendiente de pago.</p> }
+@if (p.fechaPedido) { <p>{{ utc(p.fechaPedido) | date:'dd/MM/yyyy HH:mm':'-0500':'es-PE' }}</p> }
+<a class="lm-link" routerLink="/mis-pedidos">Volver a mis pedidos</a></article> }
+} @else if (pagina(); as lista) {
+<div class="row g-3">
+@for (p of lista.contenido; track p.id) { <div class="col-md-6"><article class="p-4 border h-100"><div class="d-flex justify-content-between gap-3"><h2 class="h5">Pedido {{ p.id }}</h2><span class="lm-badge">{{ p.estado }}</span></div>
+<p>{{ p.total | currency:'PEN':'S/ ':'1.2-2':'es-PE' }}</p>
+<p class="text-muted small">{{ p.fechaPedido ? (utc(p.fechaPedido) | date:'dd/MM/yyyy HH:mm':'-0500':'es-PE') : 'Sin fecha registrada' }}</p>
+<a class="lm-link" [routerLink]="['/mis-pedidos', p.id]">Ver pedido <i class="bi bi-arrow-right" aria-hidden="true"></i></a></article></div>
+} @empty { <p>Todavía no tienes pedidos.</p> }
+</div>
+@if (lista.totalPaginas > 1) { <nav class="d-flex justify-content-center align-items-center gap-3 mt-4" aria-label="Páginas de pedidos">
+<button class="lm-btn lm-btn--outline" (click)="cargar(lista.numero - 1)" [disabled]="lista.numero === 0">Anterior</button>
+<span>Página {{ lista.numero + 1 }} de {{ lista.totalPaginas }}</span>
+<button class="lm-btn lm-btn--outline" (click)="cargar(lista.numero + 1)" [disabled]="lista.numero + 1 >= lista.totalPaginas">Siguiente</button></nav> }
+}</section>

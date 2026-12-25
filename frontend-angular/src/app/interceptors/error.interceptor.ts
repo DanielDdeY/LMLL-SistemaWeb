@@ -1,0 +1,17 @@
+import { inject } from '@angular/core';
+import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
+import { Router } from '@angular/router';
+import { catchError, throwError } from 'rxjs';
+import { AuthService } from '../services/auth.service';
+export const errorInterceptor: HttpInterceptorFn = (req, next) => {
+ const auth = inject(AuthService), router = inject(Router);
+ return next(req).pipe(catchError((error: unknown) => {
+  const esCredencial = /^\/api\/auth\/(me|csrf|login|registro|google)(\/|$)/.test(req.url);
+  if (error instanceof HttpErrorResponse && error.status === 401 && !esCredencial && auth.currentUser()) {
+   const volver = router.url;
+   auth.cerrarSesionLocal(true);
+   void router.navigate(['/auth/login'], { queryParams: { volver } });
+  }
+  return throwError(() => error);
+ }));
+};

@@ -1,0 +1,291 @@
+// =============================================================
+// Layout del panel (sin encapsulación: prefijo `adm-`).
+// Escritorio (lg+): barra lateral fija + contenido. Móvil: barra lateral como panel.
+// =============================================================
+@use 'styles/mixins' as mx;
+
+.adm {
+  --adm-sidebar-w: 248px;
+  --adm-topbar-h: 60px;
+  display: block;
+  min-height: 100vh;
+  background: var(--lm-surface);
+
+  @include mx.up(lg) {
+    display: grid;
+    grid-template-columns: var(--adm-sidebar-w) minmax(0, 1fr);
+    // La columna de la barra lateral mantiene su fondo aunque la página sea más alta.
+    background: linear-gradient(to right, var(--lm-bg) var(--adm-sidebar-w), var(--lm-surface) 0);
+  }
+}
+
+// ---------- Barra lateral ----------
+.adm-sidebar {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: var(--lm-z-sheet);
+  display: flex;
+  flex-direction: column;
+  width: min(280px, 86vw);
+  background: var(--lm-bg);
+  border-right: 1px solid var(--lm-border);
+  transform: translate3d(-100%, 0, 0);
+  visibility: hidden;
+  transition:
+    transform var(--lm-dur) var(--lm-ease),
+    visibility 0s linear var(--lm-dur);
+
+  &.is-open {
+    transform: none;
+    visibility: visible;
+    box-shadow: var(--lm-shadow-lg);
+    transition-delay: 0s;
+  }
+
+  @include mx.up(lg) {
+    position: sticky;
+    width: auto;
+    height: 100vh;
+    transform: none;
+    visibility: visible;
+    transition: none;
+    z-index: auto;
+  }
+
+  &__brand {
+    display: flex;
+    align-items: center;
+    gap: var(--lm-space-2);
+    height: var(--adm-topbar-h);
+    padding: 0 var(--lm-space-3) 0 var(--lm-space-4);
+    border-bottom: 1px solid var(--lm-border);
+  }
+
+  &__logo img {
+    display: block;
+    width: auto;
+    height: 34px;
+  }
+
+  &__tag {
+    padding: 3px 6px;
+    border-radius: var(--lm-radius-xs);
+    background: var(--lm-brand-soft);
+    color: var(--lm-brand-text);
+    @include mx.label-caps(0.625rem);
+  }
+
+  &__close {
+    margin-left: auto;
+
+    @include mx.up(lg) {
+      display: none;
+    }
+  }
+
+  &__foot {
+    display: grid;
+    gap: 2px;
+    padding: var(--lm-space-3);
+    border-top: 1px solid var(--lm-border);
+  }
+}
+
+.adm-nav {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: var(--lm-space-2) var(--lm-space-3);
+
+  &__group {
+    margin: var(--lm-space-4) var(--lm-space-3) var(--lm-space-1);
+    color: var(--lm-text-muted);
+    @include mx.label-caps(0.625rem);
+  }
+
+  &__list {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__link {
+    display: flex;
+    align-items: center;
+    gap: var(--lm-space-3);
+    min-height: 40px;
+    padding: 0 var(--lm-space-3);
+    border-radius: var(--lm-radius-sm);
+    color: var(--lm-text);
+    font-size: var(--lm-text-sm);
+    font-weight: 500;
+    text-decoration: none;
+    @include mx.transition(background-color, color);
+
+    .bi {
+      color: var(--lm-text-muted);
+      font-size: 1.05rem;
+    }
+
+    &:hover {
+      background: var(--lm-surface-2);
+      color: var(--lm-text);
+    }
+
+    &.is-active {
+      background: var(--lm-surface-inverse);
+      color: var(--lm-text-inverse);
+
+      .bi {
+        color: inherit;
+      }
+    }
+  }
+}
+
+.adm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--lm-z-overlay);
+  background: var(--lm-overlay);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--lm-dur) var(--lm-ease),
+    visibility 0s linear var(--lm-dur);
+
+  &.is-open {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+
+  @include mx.up(lg) {
+    display: none;
+  }
+}
+
+// ---------- Contenido y cabecera ----------
+.adm-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 100vh;
+}
+
+.adm-topbar {
+  position: sticky;
+  top: 0;
+  z-index: var(--lm-z-header);
+  display: flex;
+  align-items: center;
+  gap: var(--lm-space-2);
+  height: var(--adm-topbar-h);
+  padding: 0 var(--lm-space-3);
+  border-bottom: 1px solid var(--lm-border);
+  background: var(--lm-glass);
+  backdrop-filter: blur(8px);
+
+  @include mx.up(md) {
+    padding: 0 var(--lm-space-5);
+  }
+
+  &__menu {
+    @include mx.up(lg) {
+      display: none;
+    }
+  }
+
+  &__title {
+    display: flex;
+    align-items: center;
+    gap: var(--lm-space-2);
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    font-size: var(--lm-text-sm);
+    font-weight: 600;
+    white-space: nowrap;
+
+    .bi {
+      color: var(--lm-text-subtle);
+      font-size: 0.7rem;
+    }
+  }
+
+  &__eyebrow {
+    color: var(--lm-text-muted);
+    font-weight: 500;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--lm-space-2);
+    margin-left: auto;
+  }
+
+  &__store span {
+    @include mx.down(md) {
+      @include mx.visually-hidden;
+    }
+  }
+}
+
+.adm-user {
+  display: flex;
+  align-items: center;
+  gap: var(--lm-space-2);
+  padding-left: var(--lm-space-2);
+  border-left: 1px solid var(--lm-border);
+
+  &__avatar {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: var(--lm-radius-pill);
+    background: var(--lm-accent-soft);
+    color: var(--lm-accent-text);
+    font-size: var(--lm-text-xs);
+    font-weight: 700;
+  }
+
+  &__info {
+    display: none;
+    flex-direction: column;
+    line-height: 1.25;
+
+    @include mx.up(md) {
+      display: flex;
+    }
+  }
+
+  &__name {
+    max-width: 160px;
+    overflow: hidden;
+    font-size: var(--lm-text-sm);
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__role {
+    color: var(--lm-text-muted);
+    @include mx.label-caps(0.625rem);
+  }
+}
+
+.adm-content {
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: 1440px;
+  padding: var(--lm-space-5) var(--lm-space-4) var(--lm-space-7);
+
+  @include mx.up(md) {
+    padding: var(--lm-space-6) var(--lm-space-6) var(--lm-space-8);
+  }
+}

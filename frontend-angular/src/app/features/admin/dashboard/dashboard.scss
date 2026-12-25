@@ -1,0 +1,144 @@
+@use 'styles/mixins' as mx;
+
+:host {
+  display: block;
+}
+
+.adm-dash-grid {
+  display: grid;
+  gap: var(--lm-space-4);
+
+  @include mx.up(lg) {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+  }
+
+  &__col {
+    display: grid;
+    gap: var(--lm-space-4);
+    min-width: 0;
+  }
+
+  &--half {
+    @include mx.up(lg) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  // Los paneles del grid no se separan con margen (lo hace el gap).
+  .adm-panel + .adm-panel {
+    margin-top: 0;
+  }
+}
+
+// ---------- Lista compacta ----------
+.adm-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  > li + li {
+    border-top: 1px solid var(--lm-border);
+  }
+
+  &__item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--lm-space-3);
+    padding: var(--lm-space-3) var(--lm-space-4);
+    color: inherit;
+    font-size: var(--lm-text-sm);
+    text-decoration: none;
+
+    &:not(&--static):hover {
+      background: var(--lm-surface);
+    }
+  }
+
+  &__main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    font-weight: 500;
+  }
+
+  &__end {
+    display: flex;
+    flex-shrink: 0;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+  }
+
+  &__amount {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+
+  &__empty {
+    padding: var(--lm-space-5) var(--lm-space-4);
+    color: var(--lm-text-muted);
+    font-size: var(--lm-text-sm);
+    text-align: center;
+  }
+}
+
+// ---------- Barras horizontales (pedidos por estado) ----------
+.adm-bars {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: var(--lm-space-2);
+  list-style: none;
+
+  &__row {
+    display: grid;
+    grid-template-columns: 110px minmax(0, 1fr) 40px;
+    align-items: center;
+    gap: var(--lm-space-3);
+    min-height: 38px;
+    padding: 0 var(--lm-space-2);
+    border-radius: var(--lm-radius-sm);
+    color: inherit;
+    font-size: var(--lm-text-sm);
+    text-decoration: none;
+
+    &:hover {
+      background: var(--lm-surface);
+    }
+  }
+
+  &__track {
+    height: 10px;
+    overflow: hidden;
+    border-radius: var(--lm-radius-pill);
+    background: var(--lm-surface-2);
+  }
+
+  &__fill {
+    display: block;
+    height: 100%;
+    min-width: 2px;
+    border-radius: inherit;
+    background: var(--lm-text-muted);
+
+    &[data-estado='PENDIENTE'] { background: var(--lm-warning); }
+    &[data-estado='PAGADO'] { background: var(--lm-success); }
+    &[data-estado='ENVIADO'] { background: var(--lm-accent); }
+    &[data-estado='ENTREGADO'] { background: var(--lm-text); }
+    &[data-estado='CANCELADO'] { background: var(--lm-danger); }
+  }
+
+  &__value {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    text-align: right;
+  }
+}
+
+.adm-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lm-space-2);
+}

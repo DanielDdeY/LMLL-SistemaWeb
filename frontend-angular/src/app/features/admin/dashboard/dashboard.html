@@ -1,0 +1,15 @@
+<div class="adm-page-header"><div><span class="lm-eyebrow">Panel</span><h1 class="adm-page-header__title">Resumen del negocio</h1><p class="adm-page-header__meta">Catálogo y pedidos de tu tienda.</p></div>
+<div class="adm-page-header__actions"><a class="lm-btn lm-btn--primary" href="/admin/productos">Gestionar productos</a></div></div>
+@if (error()) { <div class="lm-alert lm-alert--danger" role="alert">{{ error() }} <button class="lm-btn lm-btn--sm" (click)="cargar()">Reintentar</button></div> }
+@if (datos(); as p) {
+<div class="adm-kpis">
+<div class="adm-kpi"><span class="adm-kpi__label">Prendas en catálogo</span><strong class="adm-kpi__value">{{ p.totalProductos }}</strong><span class="adm-kpi__icon"><i class="bi bi-tags" aria-hidden="true"></i></span></div>
+<div class="adm-kpi"><span class="adm-kpi__label">Pedidos pendientes</span><strong class="adm-kpi__value">{{ p.pedidosPendientes }}</strong><span class="adm-kpi__icon"><i class="bi bi-clock" aria-hidden="true"></i></span></div>
+@if (p.totalIngresos !== undefined) { <div class="adm-kpi"><span class="adm-kpi__label">Ventas pagadas</span><strong class="adm-kpi__value">{{ p.totalIngresos | currency:'PEN':'S/ ':'1.2-2':'es-PE' }}</strong></div> }
+@if (p.totalClientes !== undefined) { <div class="adm-kpi"><span class="adm-kpi__label">Cuentas registradas</span><strong class="adm-kpi__value">{{ p.totalClientes }}</strong></div> }
+</div>
+<div class="adm-panel mt-4"><div class="adm-panel__header"><h2 class="adm-panel__title">Acciones</h2></div><div class="d-flex flex-wrap gap-3 p-4">
+<a class="lm-btn lm-btn--outline" href="/admin/productos">Catálogo</a>
+@if (p.totalIngresos !== undefined) { <a class="lm-btn lm-btn--outline" href="/admin/estadisticas">Ventas e ingresos</a> }
+<a class="lm-btn lm-btn--ghost" href="/">Ver tienda</a></div></div>
+} @else if (!error()) { <p role="status">Cargando resumen…</p> }

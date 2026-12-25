@@ -1,0 +1,155 @@
+@use 'styles/mixins' as mx;
+
+// ---------- Beneficios ----------
+.lm-benefits {
+  border-bottom: 1px solid var(--lm-border);
+
+  &__list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--lm-space-5) var(--lm-space-4);
+    margin: 0;
+    padding: var(--lm-space-6) 0;
+    list-style: none;
+
+    @include mx.up(lg) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  &__item {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--lm-space-3);
+
+    .bi {
+      flex-shrink: 0;
+      color: var(--lm-brand-text);
+      font-size: 1.5rem;
+      line-height: 1;
+    }
+
+    strong {
+      display: block;
+      font-size: var(--lm-text-sm);
+      font-weight: 600;
+    }
+
+    span {
+      display: block;
+      color: var(--lm-text-muted);
+      font-size: var(--lm-text-xs);
+    }
+  }
+}
+
+// ---------- Categorías ----------
+.lm-categories {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--lm-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @include mx.up(md) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--lm-space-4);
+  }
+
+  &__skeleton {
+    aspect-ratio: 4 / 5;
+  }
+}
+
+.lm-category-tile {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: var(--lm-radius-sm);
+  background: var(--lm-surface-2);
+  color: #ffffff;
+  text-decoration: none;
+
+  @include mx.up(md) {
+    aspect-ratio: 4 / 3;
+  }
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform var(--lm-dur-slow) var(--lm-ease);
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(0deg, rgba(10, 8, 7, 0.7) 0%, rgba(10, 8, 7, 0) 55%);
+  }
+
+  &:hover img {
+    transform: scale(1.05);
+  }
+
+  &__label {
+    position: absolute;
+    right: var(--lm-space-4);
+    bottom: var(--lm-space-4);
+    left: var(--lm-space-4);
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+
+    strong {
+      font-family: var(--lm-font-display);
+      font-size: var(--lm-text-2xl);
+      font-weight: 600;
+      line-height: 1.1;
+    }
+
+    small {
+      opacity: 0.85;
+      @include mx.label-caps(var(--lm-text-2xs));
+    }
+  }
+}
+
+// ---------- Editorial ----------
+.lm-editorial {
+  display: grid;
+  gap: var(--lm-space-6);
+  align-items: center;
+
+  @include mx.up(lg) {
+    grid-template-columns: 1.1fr 1fr;
+    gap: var(--lm-space-8);
+  }
+
+  &__media {
+    aspect-ratio: 5 / 4;
+    overflow: hidden;
+    border-radius: var(--lm-radius-sm);
+    background: var(--lm-surface-2);
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  &__text {
+    max-width: 52ch;
+
+    .lm-h2 {
+      margin-bottom: var(--lm-space-4);
+    }
+
+    .lm-lead {
+      margin-bottom: var(--lm-space-6);
+    }
+  }
+}

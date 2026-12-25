@@ -1,0 +1,6 @@
+<section class="container py-5" style="max-width:600px"><span class="lm-eyebrow">Mi cuenta</span><h1>Vincular Google</h1><p>Elige la cuenta de Google con el mismo correo de tu cuenta actual.</p>
+<p><strong>{{ auth.currentUser()?.email }}</strong></p>
+@if (correcto()) { <p class="lm-alert" role="status">Tu cuenta de Google quedó vinculada.</p> }
+@if (error()) { <p class="lm-alert lm-alert--danger" role="alert">{{ error() }}</p> }
+<app-google-sign-in [avisarNoDisponible]="true" (credential)="google($event)" />
+<p class="mt-4"><a class="lm-link" routerLink="/">Volver a la tienda</a></p></section>

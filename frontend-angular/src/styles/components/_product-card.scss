@@ -1,0 +1,201 @@
+// =============================================================
+// Tarjeta de producto (la usa <app-product-card>). Estructura:
+//   .lm-product-card
+//     .lm-product-card__media   (imagen 3:4 recortada con object-fit)
+//       .lm-product-card__badges / __fav / __actions
+//     .lm-product-card__body    (categoría, nombre, precio, colores)
+// El esqueleto de carga equivalente es <app-product-card-skeleton>.
+// =============================================================
+@use '../mixins' as mx;
+
+.lm-product-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--lm-space-3);
+  min-width: 0;
+  height: 100%;
+
+  &__media {
+    position: relative;
+    display: block;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    border-radius: var(--lm-radius-sm);
+    background: var(--lm-surface-2);
+  }
+
+  &__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    transition: transform var(--lm-dur-slow) var(--lm-ease);
+  }
+
+  &:hover &__img {
+    transform: scale(1.04);
+  }
+
+  &__badges {
+    position: absolute;
+    top: var(--lm-space-3);
+    left: var(--lm-space-3);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--lm-space-1);
+    max-width: calc(100% - 64px);
+    pointer-events: none;
+  }
+
+  &__fav {
+    position: absolute;
+    top: var(--lm-space-2);
+    right: var(--lm-space-2);
+    z-index: 2;
+  }
+
+  // Acciones rápidas: aparecen al pasar el mouse o con foco de teclado.
+  &__actions {
+    position: absolute;
+    right: var(--lm-space-3);
+    bottom: var(--lm-space-3);
+    left: var(--lm-space-3);
+    z-index: 2;
+    display: flex;
+    gap: var(--lm-space-2);
+    opacity: 0;
+    transform: translateY(8px);
+    @include mx.transition(opacity, transform);
+
+    .lm-btn {
+      flex: 1;
+      min-height: 40px;
+      padding-inline: var(--lm-space-3);
+      background: var(--lm-glass);
+      border-color: transparent;
+      backdrop-filter: blur(6px);
+
+      &:hover {
+        background: var(--lm-text);
+        color: var(--lm-bg);
+      }
+    }
+  }
+
+  &:hover &__actions,
+  &:focus-within &__actions {
+    opacity: 1;
+    transform: none;
+  }
+
+  // En pantallas táctiles no hay hover: se muestra solo el botón compacto.
+  @media (hover: none) {
+    &__actions {
+      opacity: 1;
+      transform: none;
+      left: auto;
+
+      .lm-btn__text {
+        @include mx.visually-hidden;
+      }
+
+      .lm-btn {
+        min-width: 40px;
+        padding: 0;
+        border-radius: var(--lm-radius-pill);
+      }
+    }
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lm-space-1);
+    min-width: 0;
+  }
+
+  &__meta {
+    color: var(--lm-text-muted);
+    @include mx.label-caps(0.625rem);
+  }
+
+  &__title {
+    margin: 0;
+    font-family: var(--lm-font-body);
+    font-size: var(--lm-text-sm);
+    font-weight: 500;
+    line-height: var(--lm-leading-snug);
+    letter-spacing: 0;
+    @include mx.line-clamp(2);
+
+    a {
+      color: var(--lm-text);
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+
+    @include mx.up(md) {
+      font-size: 0.9375rem;
+    }
+  }
+
+  &__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--lm-space-2);
+  }
+
+  &__swatches {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--lm-text-muted);
+    font-size: var(--lm-text-2xs);
+  }
+
+  &.is-agotado &__img {
+    opacity: 0.55;
+    filter: grayscale(0.6);
+  }
+}
+
+// ---- Precio (lo usa <app-price>) ----
+.lm-price {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--lm-space-2);
+  font-family: var(--lm-font-body);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--lm-text);
+  white-space: nowrap;
+
+  &__old {
+    color: var(--lm-text-muted);
+    font-weight: 400;
+    text-decoration: line-through;
+  }
+
+  &__alt {
+    color: var(--lm-text-muted);
+    font-size: 0.8em;
+    font-weight: 400;
+  }
+
+  &--sm {
+    font-size: var(--lm-text-sm);
+  }
+
+  &--lg {
+    font-size: var(--lm-text-2xl);
+    font-weight: 500;
+  }
+}

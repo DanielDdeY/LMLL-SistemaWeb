@@ -1,0 +1,127 @@
+// =============================================================
+// Puente con Bootstrap 5.3 (empaquetado con la interfaz).
+//
+// Conecta las variables CSS de Bootstrap con los tokens LMLL para
+// que sus utilidades y componentes (form-control, alert, table,
+// spinner, modal...) respeten la marca y el tema claro/oscuro.
+// ThemeService además pone `data-bs-theme` en <html>.
+// =============================================================
+
+:root,
+:root[data-theme='light'],
+:root[data-theme='dark'] {
+  --bs-body-font-family: var(--lm-font-body);
+  --bs-body-bg: var(--lm-bg);
+  --bs-body-color: var(--lm-text);
+  --bs-emphasis-color: var(--lm-text);
+  --bs-heading-color: inherit;
+  --bs-secondary-color: var(--lm-text-muted);
+  --bs-tertiary-color: var(--lm-text-subtle);
+  --bs-secondary-bg: var(--lm-surface-2);
+  --bs-tertiary-bg: var(--lm-surface);
+  --bs-border-color: var(--lm-border);
+  --bs-border-color-translucent: var(--lm-border);
+  --bs-link-color: var(--lm-brand-text);
+  --bs-link-hover-color: var(--lm-brand-hover);
+  --bs-link-color-rgb: var(--lm-brand-rgb);
+  --bs-link-hover-color-rgb: var(--lm-brand-rgb);
+  --bs-primary-rgb: var(--lm-brand-rgb);
+  --bs-border-radius: var(--lm-radius-sm);
+  --bs-border-radius-sm: var(--lm-radius-xs);
+  --bs-border-radius-lg: var(--lm-radius-md);
+  --bs-border-radius-xl: var(--lm-radius-lg);
+  --bs-box-shadow: var(--lm-shadow-md);
+  --bs-box-shadow-sm: var(--lm-shadow-sm);
+  --bs-box-shadow-lg: var(--lm-shadow-lg);
+  --bs-focus-ring-color: rgba(var(--lm-brand-rgb), 0.3);
+  --bs-card-bg: var(--lm-bg);
+
+  // Variables propias que usan páginas existentes (pago, mis-pedidos, pago-resultado).
+  --bs-brand: var(--lm-brand);
+  --bs-brand-rgb: var(--lm-brand-rgb);
+}
+
+// En oscuro esas páginas usan --bs-brand también como color de texto:
+// un rojo más claro mantiene el contraste (4.5:1 sobre el fondo).
+:root[data-theme='dark'] {
+  --bs-brand: #e04152;
+  --bs-brand-rgb: 224, 65, 82;
+}
+
+.text-muted {
+  color: var(--lm-text-muted) !important;
+}
+
+.form-control,
+.form-select {
+  border-color: var(--lm-border-strong);
+  border-radius: var(--lm-radius-xs);
+  background-color: var(--lm-bg);
+  color: var(--lm-text);
+
+  &:focus {
+    border-color: var(--lm-text);
+    box-shadow: 0 0 0 1px var(--lm-text);
+    background-color: var(--lm-bg);
+    color: var(--lm-text);
+  }
+}
+
+.form-check-input:checked {
+  background-color: var(--lm-text);
+  border-color: var(--lm-text);
+}
+
+.btn {
+  --bs-btn-border-radius: var(--lm-radius-xs);
+  --bs-btn-font-weight: 600;
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--lm-brand);
+  --bs-btn-border-color: var(--lm-brand);
+  --bs-btn-hover-bg: var(--lm-brand-hover);
+  --bs-btn-hover-border-color: var(--lm-brand-hover);
+  --bs-btn-active-bg: var(--lm-brand-hover);
+  --bs-btn-active-border-color: var(--lm-brand-hover);
+  --bs-btn-disabled-bg: var(--lm-brand);
+  --bs-btn-disabled-border-color: var(--lm-brand);
+}
+
+// ---- Clases heredadas del proyecto (compatibilidad) ----
+// Preferir `.lm-btn .lm-btn--primary` en código nuevo.
+.btn-brand {
+  --bs-btn-color: var(--lm-on-brand);
+  --bs-btn-bg: var(--lm-brand);
+  --bs-btn-border-color: var(--lm-brand);
+  --bs-btn-hover-color: var(--lm-on-brand);
+  --bs-btn-hover-bg: var(--lm-brand-hover);
+  --bs-btn-hover-border-color: var(--lm-brand-hover);
+  --bs-btn-active-color: var(--lm-on-brand);
+  --bs-btn-active-bg: var(--lm-brand-hover);
+  --bs-btn-active-border-color: var(--lm-brand-hover);
+  --bs-btn-disabled-color: var(--lm-on-brand);
+  --bs-btn-disabled-bg: var(--lm-brand);
+  --bs-btn-disabled-border-color: var(--lm-brand);
+}
+
+.text-brand {
+  color: var(--lm-brand-text) !important;
+}
+
+.text-gold {
+  color: var(--lm-accent-text) !important;
+}
+
+.brand-font {
+  font-family: var(--lm-font-display);
+}
+
+// Valores base para las utilidades locales de Bootstrap.
+:root { --bs-border-width: 1px; --bs-border-style: solid; --bs-body-font-weight: 400; --bs-body-line-height: 1.6; }
+*, *::before, *::after { box-sizing: border-box; }
+.h4 { font-size: 1.5rem; }
+.h5 { font-size: 1.25rem; }
+.h6 { font-size: 1rem; }
+.small, small { font-size: 0.875em; }
+.list-unstyled { padding-left: 0; list-style: none; }

@@ -1,0 +1,36 @@
+@use 'styles/mixins' as mx;
+
+.lm-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  border-top: 1px solid var(--lm-border);
+  border-left: 1px solid var(--lm-border);
+
+  @include mx.up(md) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  &__item {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: var(--lm-space-1);
+    padding: var(--lm-space-5);
+    border-right: 1px solid var(--lm-border);
+    border-bottom: 1px solid var(--lm-border);
+  }
+
+  dt {
+    color: var(--lm-text-muted);
+    font-weight: 400;
+    @include mx.label-caps(var(--lm-text-2xs));
+  }
+
+  dd {
+    margin: 0;
+    font-family: var(--lm-font-display);
+    font-size: var(--lm-text-4xl);
+    font-weight: 500;
+    line-height: 1;
+  }
+}

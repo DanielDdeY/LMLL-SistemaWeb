@@ -1,0 +1,56 @@
+<section class="lm-hero" aria-roledescription="carrusel" aria-label="Destacados de la temporada"
+         (mouseenter)="pausar(true)" (mouseleave)="pausar(false)"
+         (focusin)="pausar(true)" (focusout)="pausar(false)" (keydown)="alTeclear($event)">
+  <div class="lm-hero__track" aria-live="off">
+    @for (d of diapositivas; track d.imagen; let i = $index) {
+      <div class="lm-hero__slide" [class.is-active]="i === actual()" role="group" aria-roledescription="diapositiva"
+           [attr.aria-label]="(i + 1) + ' de ' + diapositivas.length" [attr.aria-hidden]="i !== actual()"
+           [attr.inert]="i === actual() ? null : ''">
+        <img class="lm-hero__img" [src]="d.imagen" [alt]="d.alt" [style.object-position]="d.foco"
+             [attr.loading]="i === 0 ? 'eager' : 'lazy'" [attr.fetchpriority]="i === 0 ? 'high' : null" />
+        <div class="lm-hero__shade" aria-hidden="true"></div>
+        <div class="container lm-hero__content">
+          <p class="lm-hero__eyebrow">{{ d.eyebrow }}</p>
+          @if (i === 0) {
+            <h1 class="lm-hero__title">{{ d.titulo }}</h1>
+          } @else {
+            <h2 class="lm-hero__title">{{ d.titulo }}</h2>
+          }
+          <p class="lm-hero__text">{{ d.texto }}</p>
+          <div class="lm-hero__ctas">
+            <a class="lm-btn lm-btn--light lm-btn--lg" href="/productos">
+              {{ d.cta.texto }} <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            </a>
+            <a class="lm-hero__secondary" href="/productos">
+              {{ d.secundario.texto }}
+            </a>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+
+  <div class="container lm-hero__controls">
+    <div class="lm-hero__dots">
+      @for (d of diapositivas; track d.imagen; let i = $index) {
+        <button type="button" class="lm-hero__dot" [class.is-active]="i === actual()" (click)="ir(i)"
+                [attr.aria-label]="'Ver diapositiva ' + (i + 1) + ': ' + d.titulo"
+                [attr.aria-current]="i === actual() ? 'true' : null">
+          <span class="lm-hero__dot-bar" [class.is-running]="i === actual() && reproduciendo() && !enPausa()"></span>
+        </button>
+      }
+    </div>
+    <div class="lm-hero__arrows">
+      <button type="button" class="lm-hero__arrow" (click)="alternarReproduccion()"
+              [attr.aria-label]="reproduciendo() ? 'Pausar carrusel' : 'Reproducir carrusel'">
+        <i class="bi" [class.bi-pause]="reproduciendo()" [class.bi-play]="!reproduciendo()" aria-hidden="true"></i>
+      </button>
+      <button type="button" class="lm-hero__arrow" (click)="anterior()" aria-label="Diapositiva anterior">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i>
+      </button>
+      <button type="button" class="lm-hero__arrow" (click)="siguiente()" aria-label="Diapositiva siguiente">
+        <i class="bi bi-arrow-right" aria-hidden="true"></i>
+      </button>
+    </div>
+  </div>
+</section>

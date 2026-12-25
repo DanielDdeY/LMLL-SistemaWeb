@@ -1,0 +1,35 @@
+<div class="lm-announcement"><div class="container lm-announcement__inner">
+<p class="lm-announcement__msg">La Moda te Llama · Encuentra tu estilo</p></div></div>
+<header class="lm-header"><div class="container lm-header__bar">
+<a routerLink="/" class="lm-header__logo" aria-label="La Moda te Llama, inicio"><img [src]="theme.logoUrl()" alt="La Moda te Llama" width="830" height="406"></a>
+<nav class="d-none d-lg-flex gap-4" aria-label="Navegación principal">
+<a routerLink="/" class="lm-nav-link">Inicio</a><a href="/productos" class="lm-nav-link">Colección</a>
+@if (auth.isLoggedIn()) { <a routerLink="/mis-pedidos" class="lm-nav-link">Mis pedidos</a> }
+</nav>
+<div class="d-flex align-items-center gap-2 ms-auto">
+<button class="lm-icon-btn" type="button" (click)="theme.alternar()" [attr.aria-label]="theme.esOscuro() ? 'Usar tema claro' : 'Usar tema oscuro'">
+<i class="bi" [class.bi-sun]="theme.esOscuro()" [class.bi-moon]="!theme.esOscuro()" aria-hidden="true"></i></button>
+@if (auth.isLoggedIn()) {
+@if (auth.hasPanelAccess()) { <a routerLink="/admin/dashboard" class="lm-icon-btn" aria-label="Abrir panel"><i class="bi bi-grid" aria-hidden="true"></i></a> }
+<a routerLink="/auth/logout" class="lm-icon-btn d-none d-sm-inline-grid" aria-label="Cerrar sesión"><i class="bi bi-box-arrow-right" aria-hidden="true"></i></a>
+} @else { <a routerLink="/auth/login" class="lm-icon-btn" aria-label="Ingresar a mi cuenta"><i class="bi bi-person" aria-hidden="true"></i></a> }
+<a href="/carrito" class="lm-icon-btn" aria-label="Abrir bolsa"><i class="bi bi-bag" aria-hidden="true"></i></a>
+<button class="lm-icon-btn d-lg-none" type="button" (click)="abierto.set(true)" aria-label="Abrir menú" aria-controls="menu-movil" [attr.aria-expanded]="abierto()"><i class="bi bi-list" aria-hidden="true"></i></button>
+</div></div></header>
+@if (abierto()) {
+<div class="lm-backdrop is-open" (click)="abierto.set(false)" aria-hidden="true"></div>
+<aside id="menu-movil" class="lm-sheet lm-mobile-menu is-open" role="dialog" aria-modal="true" aria-label="Menú de navegación" [appFocusTrap]="true">
+<div class="d-flex align-items-center justify-content-between p-4"><img class="lm-mobile-menu__logo" [src]="theme.logoUrl()" alt="LMLL">
+<button class="lm-icon-btn" (click)="abierto.set(false)" aria-label="Cerrar menú"><i class="bi bi-x-lg" aria-hidden="true"></i></button></div>
+<nav class="p-4"><a routerLink="/" (click)="abierto.set(false)" class="lm-mobile-menu__link">Inicio</a>
+<a href="/productos" class="lm-mobile-menu__link">Colección</a><a href="/carrito" class="lm-mobile-menu__link">Bolsa</a>
+@if (auth.isLoggedIn()) {
+<a routerLink="/mis-pedidos" (click)="abierto.set(false)" class="lm-mobile-menu__link">Mis pedidos</a>
+<a routerLink="/auth/google/vincular" (click)="abierto.set(false)" class="lm-mobile-menu__link">Vincular Google</a>
+@if (auth.hasPanelAccess()) { <a routerLink="/admin/dashboard" (click)="abierto.set(false)" class="lm-mobile-menu__link">Panel</a> }
+<a routerLink="/auth/logout" (click)="abierto.set(false)" class="lm-mobile-menu__link">Cerrar sesión</a>
+} @else {
+<a routerLink="/auth/login" (click)="abierto.set(false)" class="lm-mobile-menu__link">Ingresar</a>
+<a routerLink="/auth/registro" (click)="abierto.set(false)" class="lm-mobile-menu__link">Crear cuenta</a>
+}</nav></aside>
+}

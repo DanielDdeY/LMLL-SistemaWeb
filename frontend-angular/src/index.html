@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="es" data-theme="light" data-bs-theme="light"><head>
+<meta charset="utf-8"><title>La Moda te Llama</title><base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="La Moda te Llama. Descubre nuestra colección y encuentra tu estilo.">
+<meta name="theme-color" content="#b81020"><link rel="icon" type="image/svg+xml" href="/ui/favicon.svg">
+<script>
+    (function () {
+      try {
+        var tema = localStorage.getItem('lmll_theme') === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', tema);
+        document.documentElement.setAttribute('data-bs-theme', tema);
+      } catch (e) {}
+    })();
+  </script></head><body><app-root></app-root><noscript>Activa JavaScript para utilizar la interfaz. También puedes visitar <a href="/legacy">la tienda anterior</a>.</noscript></body></html>
